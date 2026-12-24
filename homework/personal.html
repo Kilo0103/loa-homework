@@ -14,6 +14,8 @@
 .sync-panel{margin-top:15px}.sync-fields{display:grid;grid-template-columns:minmax(160px,1fr) minmax(230px,2fr);gap:12px;margin:14px 0}.sync-fields label{display:grid;gap:5px;font-size:13px;color:var(--muted)}.sync-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.sync-remember{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);margin-right:auto}.sync-result{min-height:21px;margin-top:10px;color:var(--muted);font-size:13px;overflow-wrap:anywhere}.sync-result.error-text{color:var(--warn)}#syncLast{display:block;font-size:12px;color:var(--muted);margin-top:3px}@media(max-width:670px){.sync-fields{grid-template-columns:1fr}.sync-remember{flex-basis:100%;margin-bottom:3px}}
 
 .order-tools{display:flex;align-items:center;gap:9px}.order-panel{margin:12px 0 18px}.order-head-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.order-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:15px}.order-group{min-width:0;border:1px solid var(--edge);border-radius:10px;background:#0d121b;padding:10px}.order-group h3{font-size:14px;margin:0 0 8px;color:var(--muted)}.order-row{display:grid;grid-template-columns:20px minmax(60px,1fr) auto;align-items:center;gap:6px;padding:9px 7px;margin-top:5px;border:1px solid var(--edge);border-radius:7px;background:var(--sub);cursor:grab}.order-row.drag-over{border-color:var(--mint);box-shadow:0 0 0 1px var(--mint)}.order-row.dragging{opacity:.45}.order-handle{color:var(--muted);font-size:16px;text-align:center}.order-name{min-width:0;line-height:1.35}.order-name b{display:block;font-size:13px;overflow-wrap:anywhere}.order-name small{font-size:11px}.order-row-controls{display:flex;gap:3px;align-items:center}.order-row-controls button{padding:5px 8px;min-width:29px;min-height:32px}.order-position{grid-column:2/-1;width:100%;min-width:0;color:var(--text);background:#0c111a;border:1px solid var(--edge);border-radius:6px;padding:5px;font-size:12px}.order-status{margin-top:12px;color:var(--mint);font-size:13px}.order-row:focus-within{border-color:#577daa}@media(max-width:850px){.order-grid{grid-template-columns:1fr}.order-row{grid-template-columns:20px minmax(70px,1fr) auto minmax(90px,125px)}.order-position{grid-column:auto}.order-group{padding:9px}}@media(max-width:420px){.order-row{grid-template-columns:16px minmax(60px,1fr) auto}.order-position{grid-column:2/-1}.order-tools{gap:6px}}
+
+.nickname-matches{border-top:1px solid var(--edge);padding-top:14px;margin-top:10px}.nickname-matches h3{font-size:15px}.nickname-match-row{display:grid;grid-template-columns:minmax(115px,1fr) minmax(170px,1.8fr) auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--edge)}.nickname-match-row b{display:block;overflow-wrap:anywhere}.nickname-match-row small{display:block;font-size:12px}.nickname-choice{min-width:0;width:100%;background:#0c111a;color:var(--text);border:1px solid var(--edge);border-radius:8px;padding:9px;font:inherit;font-size:13px}.nickname-match-row button{min-height:38px}@media(max-width:600px){.nickname-match-row{grid-template-columns:1fr auto}.nickname-match-row>div{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -35,10 +37,10 @@
   <header class="top"><div class="brand"><div class="logo">LA</div><div><h1>나의 원정대</h1><small>개인 숙제판</small></div></div><div class="actions"><a href="./">일반 숙제판</a><button id="openSync" type="button" aria-expanded="false" aria-controls="syncPanel">↻ 원정대 동기화</button><button id="lockButton">잠그기</button></div></header>
   <section id="syncPanel" class="panel sync-panel" hidden>
     <div class="section-head"><h2>로스트아크 API 동기화</h2><button id="closeSync" class="mini" type="button">닫기</button></div>
-    <p class="note">동일한 캐릭터명의 아이템 레벨만 갱신합니다. 기존 15캐릭터 구성과 체크 진행도는 유지됩니다.</p>
+    <p class="note">기존 캐릭터의 아이템 레벨을 갱신합니다. 닉네임이 변경된 경우 미일치 캐릭터를 새 닉네임과 연결할 수 있습니다.</p>
     <form id="syncForm">
       <div class="sync-fields">
-        <label>원정대 대표 캐릭터<input id="syncName" type="text" autocomplete="off" required placeholder="캐릭터명"></label>
+        <label>원정대 대표 캐릭터<input id="syncName" type="text" autocomplete="off" required placeholder="현재 캐릭터명"></label>
         <label>API Key<input id="syncKey" type="password" autocomplete="off" required placeholder="로스트아크 API Key"></label>
       </div>
       <div class="sync-actions">
@@ -47,6 +49,11 @@
       </div>
       <p id="syncResult" class="sync-result" role="status" aria-live="polite"></p>
     </form>
+    <div id="nicknameMatches" class="nickname-matches" hidden>
+      <h3>닉네임 변경 연결</h3>
+      <p class="note">기존 캐릭터와 동일한 캐릭터를 선택해 연결하세요. 연결하면 이름과 아이템 레벨만 갱신되고 숙제 기록과 자리 순서는 유지됩니다.</p>
+      <div id="nicknameList"></div>
+    </div>
   </section>
   <div class="heading"><div><h2>숙제 현황</h2><p id="dateLabel"></p><small id="syncLast"></small></div><span id="storageState" class="status">브라우저에 자동 저장</span></div>
   <div id="storageWarning" class="warning" hidden>브라우저에 저장할 수 없습니다. 페이지를 닫으면 진행도가 사라질 수 있습니다.</div>
@@ -77,10 +84,10 @@ const SYNC_API_KEY='loa-personal-roster-api-key';
 const el=id=>document.getElementById(id);
 const from64=value=>Uint8Array.from(atob(value),c=>c.charCodeAt(0));
 const groups=['주력 6 (예정)','2군 6','3군 3'];
-let roster=[], originalRoster=[], state=null, filter='all', resetTimer=null, syncEpoch=0, syncBusy=false, sessionApiKey='',dragFrom=null;
+let roster=[], originalRoster=[], state=null, filter='all', resetTimer=null, syncEpoch=0, syncBusy=false, sessionApiKey='',dragFrom=null,syncRowsCache=[],syncRepresentative='';
 const sharedTasks=[['island','모험섬','일일','day'],['companions','동료 원정대 보상 확인','일일 확인','day'],['worldboss','월드 보스 에온','주간','week'],['compass','황금 나침반 보상 수령','주간','week']];
 function cycle(now=Date.now()){const d=new Date(now+3*3600000);const day=d.toISOString().slice(0,10);d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+4)%7);return {day,week:d.toISOString().slice(0,10)}}
-function fresh(){return {...cycle(),levels:{},daily:{},weekly:{},sharedDay:{},sharedWeek:{},order:[],sync:{name:'',last:null,matched:0,total:0}}}
+function fresh(){return {...cycle(),levels:{},daily:{},weekly:{},sharedDay:{},sharedWeek:{},order:[],nicknames:{},sync:{name:'',last:null,matched:0,total:0}}}
 function load(){let s=fresh();try{const data=JSON.parse(localStorage.getItem(KEY)||'null');if(data&&typeof data==='object'){for(const k of Object.keys(s)){if(data[k]!==undefined)s[k]=data[k]}if(!s.sync||typeof s.sync!=='object')s.sync=fresh().sync;
   // Preserve any locally saved data from the previous version without displaying or modifying its detailed board.
   for(const k of ['detail','detailNeedsSeed','detailApiKey'])if(data[k]!==undefined)s[k]=data[k];
@@ -93,12 +100,12 @@ const daily=c=>{const v=state.daily[c.id];return Array.isArray(v)?v.slice(0,5).f
 const weekly=c=>{const v=state.weekly[c.id]||{};return {raids:Array.isArray(v.raids)?[Boolean(v.raids[0]),Boolean(v.raids[1])]:[false,false],frontier:Boolean(v.frontier)}};
 const manualCount=()=>roster.reduce((a,c)=>a+daily(c).filter(x=>x==='m').length,0);
 function pct(n,d){return d?Math.min(100,n/d*100):0}
-function button(text,cls,action,id,index,disabled,pressed,label){return '<button type="button" class="'+cls+'" data-action="'+action+'" data-id="'+id+'"'+(index!==undefined?' data-index="'+index+'"':'')+(disabled?' disabled':'')+(pressed!==undefined?' aria-pressed="'+pressed+'"':'')+(label?' aria-label="'+label+'"':'')+'>'+text+'</button>'}
+function button(text,cls,action,id,index,disabled,pressed,label){return '<button type="button" class="'+cls+'" data-action="'+action+'" data-id="'+escOrder(id)+'"'+(index!==undefined?' data-index="'+index+'"':'')+(disabled?' disabled':'')+(pressed!==undefined?' aria-pressed="'+pressed+'"':'')+(label?' aria-label="'+escOrder(label)+'"':'')+'>'+text+'</button>'}
 function render(){if(!state)return;const changed=rollover();if(changed)save();const eligible=roster.filter(ready);const m=manualCount(),den=eligible.length*5;const dc=eligible.reduce((n,c)=>n+daily(c).length,0);const rc=eligible.reduce((n,c)=>n+weekly(c).raids.filter(Boolean).length,0);const fc=eligible.filter(c=>weekly(c).frontier).length;el('dailyMetric').textContent=dc+' / '+den;el('dailyProgress').style.width=pct(dc,den)+'%';el('eligibleMetric').textContent=eligible.length+'명 가능 · '+(roster.length-eligible.length)+'명 육성 대기';el('manualMetric').textContent=m+' / 5';el('manualProgress').style.width=pct(m,5)+'%';el('dispatchMetric').textContent=m>=5?'즉시 완료 체크 가능':'즉시 완료까지 '+(5-m)+'회';el('raidMetric').textContent=rc+' / '+eligible.length*2;el('raidProgress').style.width=pct(rc,eligible.length*2)+'%';el('frontierMetric').textContent=fc+' / '+eligible.length;el('frontierProgress').style.width=pct(fc,eligible.length)+'%';el('characterCount').textContent='총 '+roster.length+'명';el('dateLabel').textContent=state.day+' · 주간 '+state.week+' 시작';el('syncLast').textContent=state.sync?.last?'원정대 동기화 '+new Date(state.sync.last).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})+' · '+state.sync.matched+'/'+state.sync.total+'명 반영':'원정대 동기화 기록 없음';
 el('sharedTasks').innerHTML=sharedTasks.map(([id,name,period,key])=>'<label><input type="checkbox" data-shared="'+id+'" '+((key==='day'?state.sharedDay:state.sharedWeek)[id]?'checked':'')+'><span><b>'+name+'</b><small>'+period+'</small></span></label>').join('');
 const selected=c=>filter==='all'||String(c.group)===filter||(filter==='ready'&&ready(c))||(filter==='remaining'&&ready(c)&&daily(c).length<5);
 const list=groups.map((name,group)=>{const chars=roster.filter(c=>c.group===group&&selected(c));if(!chars.length)return '';let html='<section class="section"><div class="section-head"><h2>'+name+' <span class="count">'+chars.length+'명</span></h2><span class="count">'+chars.filter(ready).length+'명 1700 이상</span></div><div class="roster"><div class="roster-header"><span>캐릭터 / 아이템 레벨</span><span>모험가 의뢰 · 일일 5회</span><span>레이드 골드 · 주간 2회</span><span>주간 추가 숙제</span></div>';
-for(const c of chars){const ok=ready(c),d=daily(c),w=weekly(c),disp=d.filter(x=>x==='d').length;html+='<article class="character '+(!ok?'locked-char':'')+'"><div class="identity"><span class="class-tile">'+c.job.slice(0,2)+'</span><div><strong>'+c.name+'</strong><small>'+c.job+(c.event?' · <span class="event-marker">성장 이벤트</span>':'')+'</small><div class="level-line"><input class="level" type="number" inputmode="decimal" min="0" max="2500" step="0.01" aria-label="'+c.name+' 아이템 레벨" data-level="'+c.id+'" value="'+lvl(c)+'"><span class="badge '+(c.event?'event':'')+'">'+(ok?'1700+':'육성 대기')+'</span></div></div></div><div class="task daily-task"><div class="task-title"><span>일일 의뢰</span><span>'+d.length+'/5'+(disp?' · 즉완 '+disp:'')+'</span></div><div class="steps">'+Array.from({length:5},(_,i)=>'<span class="step '+(d[i]==='m'?'checked':d[i]==='d'?'dispatched':'')+'">'+(d[i]==='m'?'✓':d[i]==='d'?'즉':i+1)+'</span>').join('')+'</div><div class="daily-control">'+button('+ 직접','mini','manual',c.id,undefined,!ok||d.length>=5)+button('+ 즉완','mini','dispatch',c.id,undefined,!ok||d.length>=5||m<5)+button('남은 즉완','mini','dispatch-all',c.id,undefined,!ok||d.length>=5||m<5)+button('−','mini','undo',c.id,undefined,d.length===0,undefined,'마지막 의뢰 체크 취소')+'</div></div><div class="task"><div class="task-title"><span>레이드</span><span>'+w.raids.filter(Boolean).length+'/2</span></div><div class="steps">'+w.raids.map((x,i)=>button(x?'✓':i+1,'step raid '+(x?'checked':''),'raid',c.id,i,!ok,x,'레이드 '+(i+1)+'회 완료')).join('')+'</div></div><div class="secondary"><span class="task-title">가디언 프론티어</span>'+button(w.frontier?'✓ 완료':'완료 체크','finish '+(w.frontier?'on':''),'frontier',c.id,undefined,!ok,w.frontier)+'</div></article>'}
+for(const c of chars){const ok=ready(c),d=daily(c),w=weekly(c),disp=d.filter(x=>x==='d').length;html+='<article class="character '+(!ok?'locked-char':'')+'"><div class="identity"><span class="class-tile">'+escOrder(c.job.slice(0,2))+'</span><div><strong>'+escOrder(c.name)+'</strong><small>'+escOrder(c.job)+(c.event?' · <span class="event-marker">성장 이벤트</span>':'')+'</small><div class="level-line"><input class="level" type="number" inputmode="decimal" min="0" max="2500" step="0.01" aria-label="'+escOrder(c.name)+' 아이템 레벨" data-level="'+escOrder(c.id)+'" value="'+lvl(c)+'"><span class="badge '+(c.event?'event':'')+'">'+(ok?'1700+':'육성 대기')+'</span></div></div></div><div class="task daily-task"><div class="task-title"><span>일일 의뢰</span><span>'+d.length+'/5'+(disp?' · 즉완 '+disp:'')+'</span></div><div class="steps">'+Array.from({length:5},(_,i)=>'<span class="step '+(d[i]==='m'?'checked':d[i]==='d'?'dispatched':'')+'">'+(d[i]==='m'?'✓':d[i]==='d'?'즉':i+1)+'</span>').join('')+'</div><div class="daily-control">'+button('+ 직접','mini','manual',c.id,undefined,!ok||d.length>=5)+button('+ 즉완','mini','dispatch',c.id,undefined,!ok||d.length>=5||m<5)+button('남은 즉완','mini','dispatch-all',c.id,undefined,!ok||d.length>=5||m<5)+button('−','mini','undo',c.id,undefined,d.length===0,undefined,'마지막 의뢰 체크 취소')+'</div></div><div class="task"><div class="task-title"><span>레이드</span><span>'+w.raids.filter(Boolean).length+'/2</span></div><div class="steps">'+w.raids.map((x,i)=>button(x?'✓':i+1,'step raid '+(x?'checked':''),'raid',c.id,i,!ok,x,'레이드 '+(i+1)+'회 완료')).join('')+'</div></div><div class="secondary"><span class="task-title">가디언 프론티어</span>'+button(w.frontier?'✓ 완료':'완료 체크','finish '+(w.frontier?'on':''),'frontier',c.id,undefined,!ok,w.frontier)+'</div></article>'}
 return html+'</div></section>'}).join('');
 el('groups').innerHTML=list||'<div class="empty">조건에 맞는 캐릭터가 없습니다.</div>';
 el('filters').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===filter)));
@@ -115,7 +122,11 @@ function applyOrder(){
   if(!state)return;
   state.order=normalizeOrder(state.order);
   const byId=new Map(originalRoster.map(c=>[c.id,c]));
-  roster=state.order.map((id,i)=>({...byId.get(id),group:originalRoster[i].group}));
+  if(!state.nicknames||typeof state.nicknames!=='object'||Array.isArray(state.nicknames))state.nicknames={};
+  roster=state.order.map((id,i)=>{
+    const original=byId.get(id),alias=state.nicknames[id];
+    return {...original,name:typeof alias==='string'&&alias.trim()?alias.trim():original.name,group:originalRoster[i].group};
+  });
 }
 function escOrder(value){return String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')}
 const shortGroup=['주력','2군','3군'];
@@ -210,21 +221,67 @@ function openSync(){
   el('syncResult').textContent=el('syncKey').value?'이 브라우저에 저장된 키를 불러왔습니다.':'API Key를 입력해 주세요.';
   el('syncResult').classList.remove('error-text');
   panel.hidden=false;
+  renderNicknameMatches();
   el('openSync').setAttribute('aria-expanded','true');
 }
 function closeSync(){
   el('syncPanel').hidden=true;
   el('openSync').setAttribute('aria-expanded','false');
   el('syncKey').value='';
+  el('nicknameMatches').hidden=true;el('nicknameList').replaceChildren();
 }
+const normName=value=>String(value||'').trim().normalize('NFC').toLowerCase();
+function availableNicknameRows(){
+  const assigned=new Set(roster.map(c=>normName(c.name))),seen=new Set();
+  return syncRowsCache.filter(r=>{
+    const name=normName(r?.characterName);
+    if(!name||assigned.has(name)||seen.has(name))return false;
+    seen.add(name);return true;
+  });
+}
+function renderNicknameMatches(){
+  if(!state||!syncRowsCache.length||el('syncPanel').hidden){el('nicknameMatches').hidden=true;el('nicknameList').replaceChildren();return;}
+  const names=new Set(syncRowsCache.map(r=>normName(r?.characterName)));
+  const missing=roster.filter(c=>!names.has(normName(c.name)));
+  const candidates=availableNicknameRows();
+  el('nicknameMatches').hidden=!missing.length;
+  if(!missing.length){el('nicknameList').replaceChildren();return;}
+  if(!candidates.length){el('nicknameList').textContent='연결 가능한 새 닉네임이 없습니다. 원정대 대표 캐릭터를 확인하세요.';return;}
+  el('nicknameList').innerHTML=missing.map(c=>{
+    const sameClass=r=>normName(r.characterClassName)===normName(c.job);
+    const options=[...candidates].sort((a,b)=>Number(sameClass(b))-Number(sameClass(a))||Math.abs(Number(a.itemAvgLevel||0)-lvl(c))-Math.abs(Number(b.itemAvgLevel||0)-lvl(c)));
+    const same=options.filter(sameClass);
+    return '<div class="nickname-match-row" data-nickname-id="'+escOrder(c.id)+'"><div><b>'+escOrder(c.name)+'</b><small>'+escOrder(c.job)+' · Lv.'+lvl(c)+'</small></div><select class="nickname-choice" aria-label="'+escOrder(c.name)+' 새 닉네임"><option value="">새 닉네임 선택</option>'+options.map(r=>'<option value="'+escOrder(r.characterName)+'">'+escOrder(r.characterName)+' · '+escOrder(r.characterClassName)+' · '+escOrder(r.itemAvgLevelText||r.itemAvgLevel)+(same.length===1&&sameClass(r)?' (직업 일치)':'')+'</option>').join('')+'</select><button type="button" class="mini btn-primary" data-link-nickname>연결</button></div>';
+  }).join('');
+}
+function linkNickname(id,newName){
+  if(!state)return false;
+  const c=roster.find(x=>x.id===id);
+  const row=availableNicknameRows().find(x=>normName(x.characterName)===normName(newName));
+  if(!c||!row||syncRowsCache.some(x=>normName(x.characterName)===normName(c.name)))return false;
+  if(normName(c.job)!==normName(row.characterClassName)&&!confirm('직업이 서로 다릅니다. 정말 같은 캐릭터로 연결하시겠습니까?'))return false;
+  const old=c.name;
+  state.nicknames[id]=String(row.characterName).trim();
+  applyOrder();
+  const result=applyRosterSync(syncRowsCache,syncRepresentative);
+  el('syncResult').classList.remove('error-text');
+  el('syncResult').textContent=old+' → '+row.characterName+' 연결 완료 · '+result.matched+'/'+roster.length+'명 동기화';
+  renderNicknameMatches();
+  return true;
+}
+el('nicknameList').addEventListener('click',e=>{
+  const b=e.target.closest('[data-link-nickname]');if(!b||!state)return;
+  const row=b.closest('[data-nickname-id]'),select=row?.querySelector('select');
+  if(!select?.value){el('syncResult').textContent='연결할 새 닉네임을 선택하세요.';return;}
+  linkNickname(row.dataset.nicknameId,select.value);
+});
 function applyRosterSync(rows,name){
   if(!Array.isArray(rows))throw new Error('원정대 응답 형식 오류');
-  const norm=value=>String(value||'').trim().normalize('NFC').toLowerCase();
-  const byName=new Map(rows.filter(r=>r&&r.characterName).map(r=>[norm(r.characterName),r]));
+  const byName=new Map(rows.filter(r=>r&&r.characterName).map(r=>[normName(r.characterName),r]));
   let matched=0,changed=0;
   const missing=[];
   for(const c of roster){
-    const row=byName.get(norm(c.name));
+    const row=byName.get(normName(c.name));
     const raw=row?.itemAvgLevelText??row?.itemAvgLevel;
     const level=Number(String(raw??'').replaceAll(',',''));
     if(!row||String(raw??'').trim()===''||!Number.isFinite(level)||level<=0||level>2500){missing.push(c.name);continue;}
@@ -233,9 +290,7 @@ function applyRosterSync(rows,name){
     state.levels[c.id]=val;
     matched++;
   }
-  if(matched===0)throw new Error('개인 숙제판과 일치하는 캐릭터가 없습니다. 원정대 대표 캐릭터를 확인해 주세요.');
-  state.sync={name,last:new Date().toISOString(),matched,total:roster.length};
-  save();render();
+  if(matched>0){state.sync={name,last:new Date().toISOString(),matched,total:roster.length};save();render();}
   return {matched,changed,missing};
 }
 el('openSync').addEventListener('click',openSync);
@@ -247,7 +302,7 @@ el('syncForm').addEventListener('submit',async e=>{
   const remember=el('rememberSyncKey').checked;
   if(!name||!key)return;
   const epoch=syncEpoch;
-  syncBusy=true;
+  syncBusy=true;syncRowsCache=[];syncRepresentative='';renderNicknameMatches();
   el('syncNow').disabled=true;
   const message=el('syncResult');
   message.classList.remove('error-text');
@@ -256,26 +311,30 @@ el('syncForm').addEventListener('submit',async e=>{
     const {fetchRoster}=await import('../v12/js/api.js');
     const rows=await fetchRoster(name,key,(n,total)=>{if(state&&epoch===syncEpoch)message.textContent='캐릭터 정보 조회 '+n+'/'+total+'…'});
     if(!state||epoch!==syncEpoch)return;
+    syncRowsCache=rows;syncRepresentative=name;
     const result=applyRosterSync(rows,name);
     sessionApiKey=key;
     try{if(remember)localStorage.setItem(SYNC_API_KEY,key);else localStorage.removeItem(SYNC_API_KEY)}catch{}
-    message.textContent=result.matched+'/'+roster.length+'명 동기화 완료 · 레벨 변경 '+result.changed+'명'+(result.missing.length?' · 미일치 '+result.missing.join(', '):'');
+    const returnedNames=new Set(rows.map(r=>normName(r?.characterName)));
+    const unmatched=roster.filter(c=>!returnedNames.has(normName(c.name))).length;
+    message.textContent=!rows.length?'원정대 캐릭터가 조회되지 않았습니다. 변경한 닉네임으로 다시 조회하세요.':result.matched+'/'+roster.length+'명 동기화 완료 · 레벨 변경 '+result.changed+'명'+(unmatched?' · 미일치 '+unmatched+'명은 아래에서 연결하세요.':'')+(result.missing.length>unmatched?' · 일부 아이템 레벨 확인 불가':'')+(result.matched===0?' · 대표 캐릭터가 올바른지도 확인하세요.':'');
+    renderNicknameMatches();
   }catch(error){
     if(state&&epoch===syncEpoch){
       message.classList.add('error-text');
-      message.textContent=error.status===401||error.status===403?'API Key를 확인해 주세요.':error.status===429?'API 요청 한도에 도달했습니다. 잠시 후 다시 시도해 주세요.':'동기화 실패: '+(error.message||'조회 오류');
+      message.textContent=error.status===401||error.status===403?'API Key를 확인해 주세요.':error.status===429?'API 요청 한도에 도달했습니다. 잠시 후 다시 시도해 주세요.':'동기화 실패: '+(error.message||'조회 오류')+' · 대표 캐릭터의 닉네임도 변경했다면 현재 닉네임으로 다시 조회하세요.';
     }
   }finally{if(epoch===syncEpoch){syncBusy=false;el('syncNow').disabled=false;}}
 });
 async function decrypt(password){const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:from64(sealed.salt),iterations:sealed.iterations,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['decrypt']);const bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:from64(sealed.iv)},key,from64(sealed.data));return JSON.parse(new TextDecoder().decode(bytes))}
 el('unlockForm').addEventListener('submit',async e=>{e.preventDefault();const p=el('password');el('unlockButton').disabled=true;el('unlockError').textContent='확인 중…';try{originalRoster=await decrypt(p.value);state=load();applyOrder();rollover();save();p.value='';el('lock').hidden=true;el('dashboard').hidden=false;document.title='LOA Hub · 전용 숙제판';render();resetTimer=setInterval(()=>{if(state&&rollover()){save();render()}},30000)}catch(e){el('unlockError').textContent='비밀번호가 올바르지 않거나 보안 브라우저 환경이 아닙니다.';p.select()}finally{el('unlockButton').disabled=false}});
-el('lockButton').addEventListener('click',()=>{clearInterval(resetTimer);syncEpoch++;syncBusy=false;sessionApiKey='';el('syncNow').disabled=false;closeSync();closeOrder();roster=[];originalRoster=[];state=null;filter='all';el('groups').replaceChildren();el('sharedTasks').replaceChildren();el('dashboard').hidden=true;el('lock').hidden=false;el('password').value='';el('unlockError').textContent='';document.title='LOA Hub';el('password').focus()});
+el('lockButton').addEventListener('click',()=>{clearInterval(resetTimer);syncEpoch++;syncBusy=false;sessionApiKey='';syncRowsCache=[];syncRepresentative='';el('syncNow').disabled=false;closeSync();closeOrder();roster=[];originalRoster=[];state=null;filter='all';el('groups').replaceChildren();el('sharedTasks').replaceChildren();el('dashboard').hidden=true;el('lock').hidden=false;el('password').value='';el('unlockError').textContent='';document.title='LOA Hub';el('password').focus()});
 el('groups').addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b||!state||b.disabled)return;rollover();const c=roster.find(x=>x.id===b.dataset.id);if(!c)return;const d=daily(c),w=weekly(c);switch(b.dataset.action){case 'manual':if(ready(c)&&d.length<5)d.push('m');break;case 'dispatch':if(ready(c)&&d.length<5&&manualCount()>=5)d.push('d');break;case 'dispatch-all':if(ready(c)&&manualCount()>=5)while(d.length<5)d.push('d');break;case 'undo':d.pop();break;case 'raid':if(ready(c))w.raids[Number(b.dataset.index)]=!w.raids[Number(b.dataset.index)];break;case 'frontier':if(ready(c))w.frontier=!w.frontier;break}state.daily[c.id]=d;state.weekly[c.id]=w;save();render()});
 el('groups').addEventListener('change',e=>{const input=e.target.closest('[data-level]');if(!input||!state)return;const val=Number(input.value);if(!input.value.trim()||!Number.isFinite(val)||val<0||val>2500){render();return}state.levels[input.dataset.level]=Math.round(val*100)/100;save();render()});
 el('sharedTasks').addEventListener('change',e=>{const input=e.target.closest('[data-shared]');if(!input||!state)return;rollover();const task=sharedTasks.find(x=>x[0]===input.dataset.shared);if(!task)return;(task[3]==='day'?state.sharedDay:state.sharedWeek)[task[0]]=input.checked;save();render()});
 el('filters').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;filter=b.dataset.filter;render()});
 el('resetProgress').addEventListener('click',()=>{if(!state||!confirm('일일·주간 진행도를 모두 초기화할까요? 아이템 레벨은 유지됩니다.'))return;Object.assign(state,cycle(),{daily:{},weekly:{},sharedDay:{},sharedWeek:{}});save();render()});
-window.addEventListener('storage',e=>{if(state&&e.key===KEY){state=load();applyOrder();render()}});
+window.addEventListener('storage',e=>{if(state&&e.key===KEY){state=load();applyOrder();render();renderNicknameMatches()}});
 window.addEventListener('focus',()=>{if(state&&rollover()){save();render()}});
 </script>
 </body></html>
