@@ -12,6 +12,8 @@
 @media(max-width:950px){.metrics{grid-template-columns:repeat(2,1fr)}.shared{grid-template-columns:repeat(2,1fr)}.roster-header,.character{grid-template-columns:minmax(150px,1fr) minmax(210px,1.4fr) minmax(88px,.6fr) minmax(125px,.8fr);gap:10px;padding:12px}.class-tile{display:none}.character .mini{padding:5px 6px}}@media(max-width:670px){.shell{padding:14px 10px 32px}.top{align-items:flex-start}.top .actions{justify-content:flex-end}.brand small{display:none}.metrics{gap:8px}.metric{padding:12px}.metric strong{font-size:23px}.shared{grid-template-columns:1fr 1fr}.shared label{padding:8px;gap:6px}.roster-header{display:none}.character{grid-template-columns:1fr 1fr;gap:12px;padding:14px}.identity{grid-column:1/-1}.class-tile{display:grid}.daily-task{grid-column:1/-1}.step{height:39px}.mini{min-height:35px}.heading p{font-size:13px}.panel{padding:12px}.top .logo{width:36px;height:36px}.top h1{font-size:21px}.actions button{padding:7px 10px}.actions a{font-size:13px}.finish{min-height:40px}}
 
 .sync-panel{margin-top:15px}.sync-fields{display:grid;grid-template-columns:minmax(160px,1fr) minmax(230px,2fr);gap:12px;margin:14px 0}.sync-fields label{display:grid;gap:5px;font-size:13px;color:var(--muted)}.sync-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.sync-remember{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);margin-right:auto}.sync-result{min-height:21px;margin-top:10px;color:var(--muted);font-size:13px;overflow-wrap:anywhere}.sync-result.error-text{color:var(--warn)}#syncLast{display:block;font-size:12px;color:var(--muted);margin-top:3px}@media(max-width:670px){.sync-fields{grid-template-columns:1fr}.sync-remember{flex-basis:100%;margin-bottom:3px}}
+
+.order-tools{display:flex;align-items:center;gap:9px}.order-panel{margin:12px 0 18px}.order-head-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.order-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:15px}.order-group{min-width:0;border:1px solid var(--edge);border-radius:10px;background:#0d121b;padding:10px}.order-group h3{font-size:14px;margin:0 0 8px;color:var(--muted)}.order-row{display:grid;grid-template-columns:20px minmax(60px,1fr) auto;align-items:center;gap:6px;padding:9px 7px;margin-top:5px;border:1px solid var(--edge);border-radius:7px;background:var(--sub);cursor:grab}.order-row.drag-over{border-color:var(--mint);box-shadow:0 0 0 1px var(--mint)}.order-row.dragging{opacity:.45}.order-handle{color:var(--muted);font-size:16px;text-align:center}.order-name{min-width:0;line-height:1.35}.order-name b{display:block;font-size:13px;overflow-wrap:anywhere}.order-name small{font-size:11px}.order-row-controls{display:flex;gap:3px;align-items:center}.order-row-controls button{padding:5px 8px;min-width:29px;min-height:32px}.order-position{grid-column:2/-1;width:100%;min-width:0;color:var(--text);background:#0c111a;border:1px solid var(--edge);border-radius:6px;padding:5px;font-size:12px}.order-status{margin-top:12px;color:var(--mint);font-size:13px}.order-row:focus-within{border-color:#577daa}@media(max-width:850px){.order-grid{grid-template-columns:1fr}.order-row{grid-template-columns:20px minmax(70px,1fr) auto minmax(90px,125px)}.order-position{grid-column:auto}.order-group{padding:9px}}@media(max-width:420px){.order-row{grid-template-columns:16px minmax(60px,1fr) auto}.order-position{grid-column:2/-1}.order-tools{gap:6px}}
 </style>
 </head>
 <body>
@@ -56,7 +58,13 @@
   </section>
   <p class="note">1700 이상 및 선행 퀘스트 완료 시 이용 가능한 콘텐츠입니다. 아이템 레벨은 수정할 수 있으며 실제 입장 조건·골드 지정은 게임에서 확인해 주세요.</p>
   <section class="panel" style="margin-top:20px"><div class="section-head"><h2>원정대 공용 체크</h2><span class="count">원정대 1회 관리</span></div><div class="shared" id="sharedTasks"></div></section>
-  <div class="heading"><div><h2>캐릭터별 진행도</h2><p>직접 완료 5회 이후 즉완 체크가 열립니다. 실제 플레이를 대신하지 않습니다.</p></div><span id="characterCount" class="count"></span></div>
+  <div class="heading"><div><h2>캐릭터별 진행도</h2><p>직접 완료 5회 이후 즉완 체크가 열립니다. 실제 플레이를 대신하지 않습니다.</p></div><div class="order-tools"><span id="characterCount" class="count"></span><button id="openOrder" type="button" class="mini" aria-controls="orderPanel" aria-expanded="false">순서 편집</button></div></div>
+  <section id="orderPanel" class="panel order-panel" hidden>
+    <div class="section-head"><h2>캐릭터 순서 편집</h2><div class="order-head-actions"><button id="resetOrder" class="mini" type="button">기본 순서</button><button id="closeOrder" class="mini btn-primary" type="button">완료</button></div></div>
+    <p class="note">드래그하거나 위치를 선택하세요. 같은 군 안에서는 순서를 이동하고, 다른 군으로 옮기면 대상 위치의 캐릭터와 교환됩니다. 주력 6 / 2군 6 / 3군 3 구성은 유지됩니다.</p>
+    <div class="order-grid" id="orderList"></div>
+    <p class="order-status" id="orderStatus" role="status" aria-live="polite">순서는 이 브라우저에 자동 저장됩니다.</p>
+  </section>
   <div class="filter" id="filters"><button data-filter="all" aria-pressed="true">전체</button><button data-filter="0" aria-pressed="false">주력 6</button><button data-filter="1" aria-pressed="false">2군 6</button><button data-filter="2" aria-pressed="false">3군 3</button><button data-filter="ready" aria-pressed="false">1700 이상</button><button data-filter="remaining" aria-pressed="false">오늘 남음</button></div>
   <div id="groups"></div>
   <footer class="foot"><span>한국 시간 매일 06:00 / 수요일 06:00 자동 초기화 · 레벨은 유지됩니다.</span><button class="mini" id="resetProgress">진행도 초기화</button></footer>
@@ -69,10 +77,10 @@ const SYNC_API_KEY='loa-personal-roster-api-key';
 const el=id=>document.getElementById(id);
 const from64=value=>Uint8Array.from(atob(value),c=>c.charCodeAt(0));
 const groups=['주력 6 (예정)','2군 6','3군 3'];
-let roster=[], state=null, filter='all', resetTimer=null, syncEpoch=0, syncBusy=false, sessionApiKey='';
+let roster=[], originalRoster=[], state=null, filter='all', resetTimer=null, syncEpoch=0, syncBusy=false, sessionApiKey='',dragFrom=null;
 const sharedTasks=[['island','모험섬','일일','day'],['companions','동료 원정대 보상 확인','일일 확인','day'],['worldboss','월드 보스 에온','주간','week'],['compass','황금 나침반 보상 수령','주간','week']];
 function cycle(now=Date.now()){const d=new Date(now+3*3600000);const day=d.toISOString().slice(0,10);d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+4)%7);return {day,week:d.toISOString().slice(0,10)}}
-function fresh(){return {...cycle(),levels:{},daily:{},weekly:{},sharedDay:{},sharedWeek:{},sync:{name:'',last:null,matched:0,total:0}}}
+function fresh(){return {...cycle(),levels:{},daily:{},weekly:{},sharedDay:{},sharedWeek:{},order:[],sync:{name:'',last:null,matched:0,total:0}}}
 function load(){let s=fresh();try{const data=JSON.parse(localStorage.getItem(KEY)||'null');if(data&&typeof data==='object'){for(const k of Object.keys(s)){if(data[k]!==undefined)s[k]=data[k]}if(!s.sync||typeof s.sync!=='object')s.sync=fresh().sync;
   // Preserve any locally saved data from the previous version without displaying or modifying its detailed board.
   for(const k of ['detail','detailNeedsSeed','detailApiKey'])if(data[k]!==undefined)s[k]=data[k];
@@ -94,7 +102,95 @@ for(const c of chars){const ok=ready(c),d=daily(c),w=weekly(c),disp=d.filter(x=>
 return html+'</div></section>'}).join('');
 el('groups').innerHTML=list||'<div class="empty">조건에 맞는 캐릭터가 없습니다.</div>';
 el('filters').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===filter)));
+renderOrder();
 }
+function normalizeOrder(order){
+  const ids=originalRoster.map(c=>c.id),allowed=new Set(ids),seen=new Set();
+  const picked=[];
+  if(Array.isArray(order))for(const id of order)if(allowed.has(id)&&!seen.has(id)){seen.add(id);picked.push(id);}
+  for(const id of ids)if(!seen.has(id))picked.push(id);
+  return picked;
+}
+function applyOrder(){
+  if(!state)return;
+  state.order=normalizeOrder(state.order);
+  const byId=new Map(originalRoster.map(c=>[c.id,c]));
+  roster=state.order.map((id,i)=>({...byId.get(id),group:originalRoster[i].group}));
+}
+function escOrder(value){return String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')}
+const shortGroup=['주력','2군','3군'];
+function slotName(index){
+  const group=originalRoster[index].group,within=originalRoster.slice(0,index+1).filter(c=>c.group===group).length;
+  return shortGroup[group]+' '+within+'번';
+}
+function renderOrder(){
+  if(!state||el('orderPanel').hidden)return;
+  const columns=groups.map((group,g)=>{
+    const rows=roster.map((c,i)=>{
+      if(c.group!==g)return '';
+      const dest=roster.map((other,j)=>'<option value="'+j+'">'+escOrder(slotName(j)+(i===j?' (현재)':' · '+other.name))+'</option>').join('');
+      return '<div class="order-row" draggable="true" data-order-index="'+i+'"><span class="order-handle" aria-hidden="true">⠿</span><span class="order-name"><b>'+escOrder(c.name)+'</b><small>'+escOrder(c.job)+' · '+lvl(c)+'</small></span><div class="order-row-controls"><button type="button" data-order-step="-1" data-order-index="'+i+'" aria-label="'+escOrder(c.name)+' 위로 이동" '+(i===0?'disabled':'')+'>↑</button><button type="button" data-order-step="1" data-order-index="'+i+'" aria-label="'+escOrder(c.name)+' 아래로 이동" '+(i===roster.length-1?'disabled':'')+'>↓</button></div><select class="order-position" data-order-select="'+i+'" aria-label="'+escOrder(c.name)+' 이동 위치"><option value="" selected>위치 이동</option>'+dest+'</select></div>';
+    }).join('');
+    return '<section class="order-group"><h3>'+escOrder(group)+'</h3>'+rows+'</section>';
+  }).join('');
+  el('orderList').innerHTML=columns;
+}
+function moveOrder(from,to){
+  if(!state||!Number.isInteger(from)||!Number.isInteger(to)||from<0||to<0||from>=roster.length||to>=roster.length||from===to)return false;
+  const order=state.order.slice(),name=roster[from].name,other=roster[to].name,same=roster[from].group===roster[to].group;
+  if(same){const id=order.splice(from,1)[0];order.splice(to,0,id);}
+  else{[order[from],order[to]]=[order[to],order[from]];}
+  state.order=order;applyOrder();save();render();
+  el('orderStatus').textContent=same?name+' · '+slotName(to)+'으로 이동했습니다.':name+' ↔ '+other+' · 군 간 위치를 교환했습니다.';
+  return true;
+}
+function openOrder(){
+  if(!state)return;
+  if(!el('orderPanel').hidden){closeOrder();return;}
+  el('orderPanel').hidden=false;
+  el('openOrder').setAttribute('aria-expanded','true');
+  el('orderStatus').textContent='순서는 이 브라우저에 자동 저장됩니다.';
+  renderOrder();
+}
+function closeOrder(){
+  dragFrom=null;
+  el('orderPanel').hidden=true;
+  el('orderList').replaceChildren();
+  el('orderStatus').textContent='';
+  el('openOrder').setAttribute('aria-expanded','false');
+}
+el('openOrder').addEventListener('click',openOrder);
+el('closeOrder').addEventListener('click',closeOrder);
+el('resetOrder').addEventListener('click',()=>{
+  if(!state||!confirm('캐릭터 순서만 처음 구성으로 돌릴까요? 숙제 진행도는 유지됩니다.'))return;
+  state.order=[];applyOrder();save();render();
+  el('orderStatus').textContent='기본 순서로 복원했습니다.';
+});
+el('orderList').addEventListener('click',e=>{
+  const b=e.target.closest('[data-order-step]');if(!b||b.disabled)return;
+  const i=Number(b.dataset.orderIndex);moveOrder(i,i+Number(b.dataset.orderStep));
+});
+el('orderList').addEventListener('change',e=>{
+  const target=e.target.closest('[data-order-select]');if(!target||target.value==='')return;
+  moveOrder(Number(target.dataset.orderSelect),Number(target.value));
+});
+el('orderList').addEventListener('dragstart',e=>{
+  const row=e.target.closest('.order-row');if(!row||!state)return;
+  dragFrom=Number(row.dataset.orderIndex);row.classList.add('dragging');
+  if(e.dataTransfer){e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',String(dragFrom));}
+});
+el('orderList').addEventListener('dragover',e=>{
+  const row=e.target.closest('.order-row');if(!row||dragFrom===null)return;
+  e.preventDefault();row.classList.add('drag-over');if(e.dataTransfer)e.dataTransfer.dropEffect='move';
+});
+el('orderList').addEventListener('dragleave',e=>{
+  const row=e.target.closest('.order-row');if(row&&!row.contains(e.relatedTarget))row.classList.remove('drag-over');
+});
+el('orderList').addEventListener('drop',e=>{
+  const row=e.target.closest('.order-row');if(!row||dragFrom===null)return;
+  e.preventDefault();const from=dragFrom;dragFrom=null;moveOrder(from,Number(row.dataset.orderIndex));renderOrder();
+});
+el('orderList').addEventListener('dragend',()=>{dragFrom=null;el('orderList').querySelectorAll('.dragging,.drag-over').forEach(row=>row.classList.remove('dragging','drag-over'))});
 function readStore(key){try{return localStorage.getItem(key)||''}catch{return ''}}
 function standardSettings(){
   const raw=readStore('loa-homework-v12')||readStore('loa-homework-v9')||readStore('loa-homework-v8');
@@ -172,14 +268,14 @@ el('syncForm').addEventListener('submit',async e=>{
   }finally{if(epoch===syncEpoch){syncBusy=false;el('syncNow').disabled=false;}}
 });
 async function decrypt(password){const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:from64(sealed.salt),iterations:sealed.iterations,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['decrypt']);const bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:from64(sealed.iv)},key,from64(sealed.data));return JSON.parse(new TextDecoder().decode(bytes))}
-el('unlockForm').addEventListener('submit',async e=>{e.preventDefault();const p=el('password');el('unlockButton').disabled=true;el('unlockError').textContent='확인 중…';try{roster=await decrypt(p.value);state=load();rollover();save();p.value='';el('lock').hidden=true;el('dashboard').hidden=false;document.title='LOA Hub · 전용 숙제판';render();resetTimer=setInterval(()=>{if(state&&rollover()){save();render()}},30000)}catch(e){el('unlockError').textContent='비밀번호가 올바르지 않거나 보안 브라우저 환경이 아닙니다.';p.select()}finally{el('unlockButton').disabled=false}});
-el('lockButton').addEventListener('click',()=>{clearInterval(resetTimer);syncEpoch++;syncBusy=false;sessionApiKey='';el('syncNow').disabled=false;closeSync();roster=[];state=null;filter='all';el('groups').replaceChildren();el('sharedTasks').replaceChildren();el('dashboard').hidden=true;el('lock').hidden=false;el('password').value='';el('unlockError').textContent='';document.title='LOA Hub';el('password').focus()});
+el('unlockForm').addEventListener('submit',async e=>{e.preventDefault();const p=el('password');el('unlockButton').disabled=true;el('unlockError').textContent='확인 중…';try{originalRoster=await decrypt(p.value);state=load();applyOrder();rollover();save();p.value='';el('lock').hidden=true;el('dashboard').hidden=false;document.title='LOA Hub · 전용 숙제판';render();resetTimer=setInterval(()=>{if(state&&rollover()){save();render()}},30000)}catch(e){el('unlockError').textContent='비밀번호가 올바르지 않거나 보안 브라우저 환경이 아닙니다.';p.select()}finally{el('unlockButton').disabled=false}});
+el('lockButton').addEventListener('click',()=>{clearInterval(resetTimer);syncEpoch++;syncBusy=false;sessionApiKey='';el('syncNow').disabled=false;closeSync();closeOrder();roster=[];originalRoster=[];state=null;filter='all';el('groups').replaceChildren();el('sharedTasks').replaceChildren();el('dashboard').hidden=true;el('lock').hidden=false;el('password').value='';el('unlockError').textContent='';document.title='LOA Hub';el('password').focus()});
 el('groups').addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b||!state||b.disabled)return;rollover();const c=roster.find(x=>x.id===b.dataset.id);if(!c)return;const d=daily(c),w=weekly(c);switch(b.dataset.action){case 'manual':if(ready(c)&&d.length<5)d.push('m');break;case 'dispatch':if(ready(c)&&d.length<5&&manualCount()>=5)d.push('d');break;case 'dispatch-all':if(ready(c)&&manualCount()>=5)while(d.length<5)d.push('d');break;case 'undo':d.pop();break;case 'raid':if(ready(c))w.raids[Number(b.dataset.index)]=!w.raids[Number(b.dataset.index)];break;case 'frontier':if(ready(c))w.frontier=!w.frontier;break}state.daily[c.id]=d;state.weekly[c.id]=w;save();render()});
 el('groups').addEventListener('change',e=>{const input=e.target.closest('[data-level]');if(!input||!state)return;const val=Number(input.value);if(!input.value.trim()||!Number.isFinite(val)||val<0||val>2500){render();return}state.levels[input.dataset.level]=Math.round(val*100)/100;save();render()});
 el('sharedTasks').addEventListener('change',e=>{const input=e.target.closest('[data-shared]');if(!input||!state)return;rollover();const task=sharedTasks.find(x=>x[0]===input.dataset.shared);if(!task)return;(task[3]==='day'?state.sharedDay:state.sharedWeek)[task[0]]=input.checked;save();render()});
 el('filters').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;filter=b.dataset.filter;render()});
 el('resetProgress').addEventListener('click',()=>{if(!state||!confirm('일일·주간 진행도를 모두 초기화할까요? 아이템 레벨은 유지됩니다.'))return;Object.assign(state,cycle(),{daily:{},weekly:{},sharedDay:{},sharedWeek:{}});save();render()});
-window.addEventListener('storage',e=>{if(state&&e.key===KEY){state=load();render()}});
+window.addEventListener('storage',e=>{if(state&&e.key===KEY){state=load();applyOrder();render()}});
 window.addEventListener('focus',()=>{if(state&&rollover()){save();render()}});
 </script>
 </body></html>
