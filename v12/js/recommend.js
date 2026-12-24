@@ -1,5 +1,5 @@
 import { RAID_CATALOG, isDifficultyAvailable } from '../data/raids.js?v=19';
-import { makeDaily, makeRaidWeekly } from './state.js?v=20';
+import { makeDaily, makeRaidWeekly } from './state.js?v=19';
 
 export const EXTRA_GOALS=[
   {id:'gem',label:'보석'},

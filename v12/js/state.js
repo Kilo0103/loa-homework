@@ -1,6 +1,5 @@
 import { difficultyOf, distributeGateGold, boundRateOf } from '../data/raids.js?v=18';
 
-export const privateBoard=globalThis.__loaPrivateBoard||null;
 export const STORAGE_KEY='loa-homework-v12';
 const OLD_KEYS=['loa-homework-v9','loa-homework-v8'];
 export const API_KEY_STORAGE='loa-homework-v12:api-key';
@@ -95,8 +94,6 @@ function migrate(raw){
       return n;
     });
     return {
-      ...(privateBoard&&c.personalId?{personalId:String(c.personalId)}:{}),
-      ...(privateBoard&&Number.isInteger(c.personalGroup)?{personalGroup:c.personalGroup}:{}),
       key:c.key||`${c.serverName||''}::${c.characterName||''}`,
       serverName:c.serverName||'',
       characterName:c.characterName||'',
@@ -122,7 +119,6 @@ function migrate(raw){
   return s;
 }
 function load(){
-  if(privateBoard)return migrate(privateBoard.load());
   try{
     const v=localStorage.getItem(STORAGE_KEY);
     if(v)return migrate(JSON.parse(v));
@@ -139,8 +135,7 @@ function load(){
 }
 export let state=load();
 export function save(emit=true){
-  if(privateBoard)privateBoard.save(state);
-  else localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
   if(emit)listeners.forEach(fn=>fn(state));
 }
 export function subscribe(fn){listeners.add(fn);return()=>listeners.delete(fn);}
@@ -162,15 +157,13 @@ export function ensureResets(){
   }
   if(dirty)save(false);
 }
-export function getApiKey(){if(privateBoard)return privateBoard.getApiKey();return localStorage.getItem(API_KEY_STORAGE)||OLD_API_KEYS.map(k=>localStorage.getItem(k)).find(Boolean)||'';}
+export function getApiKey(){return localStorage.getItem(API_KEY_STORAGE)||OLD_API_KEYS.map(k=>localStorage.getItem(k)).find(Boolean)||'';}
 export function setApiKey(key,remember){
-  if(privateBoard){privateBoard.setApiKey(key,remember);return;}
   OLD_API_KEYS.forEach(k=>localStorage.removeItem(k));
   if(remember&&key)localStorage.setItem(API_KEY_STORAGE,key);
   else localStorage.removeItem(API_KEY_STORAGE);
 }
 export function resetState(){
-  if(privateBoard){privateBoard.reset();return;}
   state=defaults();
   localStorage.removeItem(STORAGE_KEY);
   setApiKey('',false);
