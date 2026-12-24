@@ -1,7 +1,7 @@
-import { state, save, ensureResets, getApiKey, setApiKey, resetState, character, makeDaily, makeCustomWeekly, makeRaidWeekly } from './state.js?v=19';
+import { state, privateBoard, save, ensureResets, getApiKey, setApiKey, resetState, character, makeDaily, makeCustomWeekly, makeRaidWeekly } from './state.js?v=20';
 import { fetchRoster } from './api.js';
-import { recommendedDaily, recommendedRaids, extraSuggestions } from './recommend.js?v=19';
-import * as UI from './ui.js?v=19';
+import { recommendedDaily, recommendedRaids, extraSuggestions } from './recommend.js?v=20';
+import * as UI from './ui.js?v=20';
 
 let filter='all',query='';
 
@@ -58,10 +58,11 @@ async function syncRoster(){
     setApiKey(key,state.settings.rememberApiKey);
     state.apiRoster={fetchedAt:new Date().toISOString(),characters:rows};
     const map=new Map(rows.map(x=>[`${x.serverName}::${x.characterName}`,x]));
+    const byName=new Map(rows.map(x=>[x.characterName,x]));
     state.activeCharacters.forEach(c=>{
-      const x=map.get(c.key);
+      const x=map.get(c.key)||(privateBoard&&!c.serverName?byName.get(c.characterName):null);
       if(x)Object.assign(c,x,{
-        key:c.key,
+        key:privateBoard?`${x.serverName}::${x.characterName}`:c.key,
         dailyTasks:c.dailyTasks,
         weeklyTasks:c.weeklyTasks,
         favorite:c.favorite,
@@ -231,10 +232,11 @@ function deactivateExtra(c,taskId,kind){
 }
 
 function exportData(){
-  const blob=new Blob([JSON.stringify({app:'LOA Homework V13',exportedAt:new Date().toISOString(),data:state},null,2)],{type:'application/json'});
+  const payload=privateBoard?privateBoard.exportBackup(state):{app:'LOA Homework V13',exportedAt:new Date().toISOString(),data:state};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
   const url=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=url;
-  a.download=`loa-homework-${new Date().toISOString().slice(0,10)}.json`;
+  a.download=`loa-${privateBoard?'personal':'homework'}-${new Date().toISOString().slice(0,10)}.json`;
   a.click();
   URL.revokeObjectURL(url);
 }
@@ -242,7 +244,9 @@ function importData(file){
   const r=new FileReader();
   r.onload=()=>{
     try{
-      const p=JSON.parse(r.result),data=p.data||p;
+      const p=JSON.parse(r.result);
+      if(privateBoard){privateBoard.importBackup(p);location.reload();return;}
+      const data=p.data||p;
       if(!data.activeCharacters)throw new Error('형식 오류');
       localStorage.setItem('loa-homework-v12',JSON.stringify(data));
       location.reload();
@@ -315,7 +319,7 @@ document.addEventListener('click',e=>{
   else if(action==='export')exportData();
   else if(action==='import')document.getElementById('importFile').click();
   else if(action==='reset-all'){
-    if(confirm('모든 로컬 데이터를 초기화할까요?')){resetState();location.reload();}
+    if(confirm(privateBoard?'개인 상세 숙제 구성만 초기화할까요? 빠른 체크 진행도와 일반 숙제판은 유지됩니다.':'모든 로컬 데이터를 초기화할까요?')){resetState();location.reload();}
   }
 });
 
@@ -353,4 +357,12 @@ document.addEventListener('keydown',e=>{
 
 document.getElementById('apiKey').value=getApiKey();
 ensureResets();
+if(privateBoard&&privateBoard.initial){
+  for(const c of state.activeCharacters.filter(x=>x.goldCharacter)){
+    if(state.settings.autoDaily&&!c.dailyTasks.length)c.dailyTasks=recommendedDaily(c);
+    if(state.settings.autoWeekly&&!c.weeklyTasks.length)c.weeklyTasks=recommendedRaids(c,state.settings.recommendCount||2);
+  }
+  save();
+}
 render();
+if(privateBoard)setInterval(()=>{const d=state.meta.dailyCycle,w=state.meta.weeklyCycle;ensureResets();if(d!==state.meta.dailyCycle||w!==state.meta.weeklyCycle)render();},30000);
