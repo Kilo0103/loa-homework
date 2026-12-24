@@ -1,6 +1,6 @@
-import { state, summary, weeklyTaskGold, weeklyTaskEarned, weeklyTaskGoldBreakdown, weeklyTaskEarnedBreakdown, character } from './state.js?v=19';
+import { state, summary, weeklyTaskGold, weeklyTaskEarned, weeklyTaskGoldBreakdown, weeklyTaskEarnedBreakdown, character } from './state.js?v=20';
 import { RAID_CATALOG, raidById, difficultyOf, isDifficultyAvailable } from '../data/raids.js?v=19';
-import { EXTRA_GOALS, extraSuggestions, extraPriority } from './recommend.js?v=19';
+import { EXTRA_GOALS, extraSuggestions, extraPriority } from './recommend.js?v=20';
 
 function esc(v){return String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#039;');}
 function gold(n){return `${Number(n||0).toLocaleString('ko-KR')} G`;}

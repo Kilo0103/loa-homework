@@ -1,6 +1,6 @@
-import { state, save } from './state.js?v=18';
-import { recommendedDaily, recommendedRaids, extraSuggestions } from './recommend.js?v=18';
-import * as UI from './ui.js?v=18';
+import { state, save } from './state.js?v=20';
+import { recommendedDaily, recommendedRaids, extraSuggestions } from './recommend.js?v=20';
+import * as UI from './ui.js?v=20';
 
 const AUTO_DAILY_NAMES=new Set(['카오스 던전','쿠르잔 전선','혼돈의 균열','가디언 토벌','가디언의 잔영','에포나 의뢰']);
 let beforeSync=new Map();
@@ -60,7 +60,7 @@ function applyLevelRefresh(){
   if(!beforeSync.size)return;
   const changed=[];
   for(const c of state.activeCharacters){
-    const old=beforeSync.get(c.key);
+    const old=beforeSync.get(c.personalId||c.key);
     const now=Number(c.itemAvgLevel||0);
     if(old===undefined||Number(old)===now)continue;
     changed.push(c);
@@ -82,7 +82,7 @@ function applyLevelRefresh(){
 document.addEventListener('click',e=>{
   const sync=e.target.closest('#syncNow');
   if(sync){
-    beforeSync=new Map(state.activeCharacters.map(c=>[c.key,Number(c.itemAvgLevel||0)]));
+    beforeSync=new Map(state.activeCharacters.map(c=>[c.personalId||c.key,Number(c.itemAvgLevel||0)]));
     return;
   }
 
