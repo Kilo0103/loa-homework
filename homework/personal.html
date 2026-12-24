@@ -10,6 +10,8 @@
 :root{color-scheme:dark;--bg:#090b10;--panel:#121722;--sub:#1a2130;--edge:#283347;--text:#f1f4f9;--muted:#99a8be;--mint:#56dabb;--blue:#7bafff;--gold:#f4c66e;--warn:#f4a28c}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top right,#18263e 0,transparent 42%),var(--bg);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Noto Sans KR",sans-serif;color:var(--text);font-size:15px;line-height:1.5}button,input,select{font:inherit}button,a,input,select{-webkit-tap-highlight-color:transparent}button,a{touch-action:manipulation}button{cursor:pointer;color:var(--text);background:var(--sub);border:1px solid var(--edge);border-radius:8px;padding:9px 13px}button:hover:not(:disabled){border-color:var(--blue);background:#253148}button:disabled{cursor:not-allowed;opacity:.42}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--mint);outline-offset:3px}a{color:var(--muted);text-decoration:none}input{color:var(--text);background:#0c111a;border:1px solid var(--edge);padding:10px 12px;border-radius:8px;min-width:0}input[type=checkbox]{accent-color:var(--mint);width:19px;height:19px}h1,h2,h3,p{margin:0}h1{font-size:clamp(23px,4vw,33px);letter-spacing:-.04em}h2{font-size:19px;letter-spacing:-.025em}small,.muted{color:var(--muted)}[hidden]{display:none!important}.shell{max-width:1400px;margin:0 auto;padding:22px clamp(14px,3vw,30px) 50px}.top{display:flex;gap:16px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--edge);padding-bottom:18px}.brand{display:flex;gap:11px;align-items:center}.logo{width:42px;height:42px;background:#18263a;border:1px solid #375574;border-radius:11px;display:grid;place-items:center;font-weight:900;color:#b4d1ff;letter-spacing:-.04em}.brand small{display:block;font-size:12px}.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.btn-primary{background:var(--mint);color:#09231e;border-color:var(--mint);font-weight:800}.btn-primary:hover:not(:disabled){background:#8cebd5;color:#09231e}.lock{min-height:100svh;display:grid;place-items:center;padding:20px}.lock-panel{width:min(100%,400px);background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:32px;box-shadow:0 20px 80px #0005}.lock-panel h1{margin-top:24px}.lock-panel p{color:var(--muted);margin:10px 0 24px}.lock-panel form{display:grid;gap:10px}.lock-panel label{font-weight:600}.lock-panel input,.lock-panel button{width:100%;min-height:46px}.error{min-height:22px;color:var(--warn);font-size:14px}.back{display:inline-block;margin-top:16px;font-size:14px}.heading{display:flex;justify-content:space-between;align-items:end;gap:10px;margin:23px 0 12px;flex-wrap:wrap}.heading p{color:var(--muted);margin-top:3px}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.metric{background:var(--panel);border:1px solid var(--edge);padding:16px;border-radius:12px;min-width:0}.metric span{display:block;color:var(--muted);font-size:14px}.metric strong{display:block;font-size:27px;line-height:1.4;font-variant-numeric:tabular-nums}.metric small{display:block;margin-top:4px}.progress{height:5px;background:#263145;border-radius:6px;overflow:hidden;margin-top:8px}.progress i{display:block;background:var(--mint);height:100%;transition:width .2s}.weekly i{background:var(--blue)}.note{margin-top:10px;color:var(--muted);font-size:14px}.panel{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:16px}.shared{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.shared label{display:flex;align-items:center;gap:9px;background:var(--sub);border:1px solid var(--edge);border-radius:8px;padding:11px;cursor:pointer;min-height:48px}.shared label:has(input:checked){border-color:#2f7567;background:#18352f}.shared label b{display:block;font-size:14px}.shared label small{display:block;font-size:12px}.filter{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0}.filter button[aria-pressed=true]{background:#263b52;border-color:#577daa;color:#e5efff}.section{margin:20px 0}.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}.section-head h2{display:flex;gap:8px;align-items:center}.count{font-size:13px;font-weight:600;color:var(--muted)}.roster{border:1px solid var(--edge);border-radius:12px;overflow:hidden;background:var(--panel)}.roster-header,.character{display:grid;grid-template-columns:minmax(175px,1.35fr) minmax(260px,1.7fr) minmax(110px,.8fr) minmax(170px,1fr);align-items:center;gap:13px;padding:13px 16px}.roster-header{color:var(--muted);background:#161d2a;font-size:13px}.character+.character{border-top:1px solid var(--edge)}.character.locked-char{background:#0d121b}.identity{display:flex;gap:10px;align-items:center;min-width:0}.class-tile{flex:0 0 39px;height:39px;display:grid;place-items:center;background:#243148;color:#bcd2f1;border-radius:9px;font-size:14px;font-weight:800}.identity strong{display:block;overflow-wrap:anywhere;font-size:15px}.identity small{font-size:12px;display:block}.level-line{display:flex;align-items:center;gap:5px;margin-top:3px;color:var(--gold);font-size:13px}.level{border:0;background:none;padding:2px 5px;color:var(--gold);width:88px;outline-offset:0;font-size:14px;border-bottom:1px dashed #806a48;border-radius:0}.level:focus{background:#101823;border:1px solid var(--gold);border-radius:4px}.badge{color:var(--muted);font-size:11px;padding:3px 6px;border:1px solid var(--edge);border-radius:5px;white-space:nowrap}.badge.event{color:var(--gold);border-color:#6f5734}.task{min-width:0}.task-title{font-size:13px;color:var(--muted);margin-bottom:5px;display:flex;align-items:center;justify-content:space-between}.steps{display:flex;gap:4px;flex-wrap:wrap}.step{display:grid;place-items:center;flex:1;min-width:26px;height:33px;background:#1d2636;border:1px solid #354359;border-radius:6px;font-size:13px;color:#a3b1c5;padding:0}.step.checked{color:#072c25;background:var(--mint);border-color:var(--mint);font-weight:900}.step.dispatched{color:#0e2446;background:var(--blue);border-color:var(--blue)}.step.raid.checked{background:var(--gold);border-color:var(--gold);color:#332000}.daily-control{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}.mini{padding:5px 8px;font-size:12px;min-height:29px}.finish{font-size:13px;min-height:40px;width:100%}.finish.on{background:#183b32;border-color:#337c64;color:var(--mint)}.secondary{display:flex;flex-direction:column;gap:5px}.empty{padding:24px;color:var(--muted);text-align:center}.warning{border:1px solid #82503f;color:#ffc6b6;background:#39231f;border-radius:8px;padding:12px;margin:12px 0}.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:13px;border-top:1px solid var(--edge);margin-top:25px;padding-top:15px}.status{color:var(--mint);font-size:13px}.event-marker{font-size:12px;color:var(--gold)}
 @media(max-width:950px){.metrics{grid-template-columns:repeat(2,1fr)}.shared{grid-template-columns:repeat(2,1fr)}.roster-header,.character{grid-template-columns:minmax(150px,1fr) minmax(210px,1.4fr) minmax(88px,.6fr) minmax(125px,.8fr);gap:10px;padding:12px}.class-tile{display:none}.character .mini{padding:5px 6px}}@media(max-width:670px){.shell{padding:14px 10px 32px}.top{align-items:flex-start}.top .actions{justify-content:flex-end}.brand small{display:none}.metrics{gap:8px}.metric{padding:12px}.metric strong{font-size:23px}.shared{grid-template-columns:1fr 1fr}.shared label{padding:8px;gap:6px}.roster-header{display:none}.character{grid-template-columns:1fr 1fr;gap:12px;padding:14px}.identity{grid-column:1/-1}.class-tile{display:grid}.daily-task{grid-column:1/-1}.step{height:39px}.mini{min-height:35px}.heading p{font-size:13px}.panel{padding:12px}.top .logo{width:36px;height:36px}.top h1{font-size:21px}.actions button{padding:7px 10px}.actions a{font-size:13px}.finish{min-height:40px}}
+
+.personal-nav{display:flex;gap:8px;align-items:center;margin:18px 0 12px;flex-wrap:wrap}.personal-nav button{font-weight:700}.personal-nav button[aria-pressed=true]{color:#09231e;background:var(--mint);border-color:var(--mint)}.personal-nav .muted{font-size:13px;margin-left:auto}.detail-frame{display:block;width:100%;height:calc(100dvh - 150px);min-height:480px;border:1px solid var(--edge);border-radius:12px;background:var(--bg)}.quick-search{flex:1;min-width:150px;max-width:280px}.frame-error{padding:18px;color:var(--warn)}@media(max-width:670px){.detail-frame{height:calc(100dvh - 145px);min-height:400px}.personal-nav{margin:12px 0}.personal-nav .muted{margin-left:0;font-size:11px}.quick-search{max-width:none;flex-basis:100%}}
 </style>
 </head>
 <body>
@@ -29,8 +31,15 @@
 </main>
 <main id="dashboard" class="shell" hidden>
   <header class="top"><div class="brand"><div class="logo">LA</div><div><h1>나의 원정대</h1><small>개인 숙제판</small></div></div><div class="actions"><a href="./">일반 숙제판</a><button id="lockButton">잠그기</button></div></header>
-  <div class="heading"><div><h2>숙제 현황</h2><p id="dateLabel"></p></div><span id="storageState" class="status">브라우저에 자동 저장</span></div>
-  <div id="storageWarning" class="warning" hidden>브라우저에 저장할 수 없습니다. 페이지를 닫으면 진행도가 사라질 수 있습니다.</div>
+  <nav class="personal-nav" aria-label="숙제 보기">
+    <button type="button" id="detailTab" aria-pressed="true">상세 숙제 · 설정</button>
+    <button type="button" id="quickTab" aria-pressed="false">빠른 체크 · 원정대</button>
+    <span class="muted" id="storageState" role="status">브라우저에 자동 저장</span>
+  </nav>
+  <div id="storageWarning" class="warning" role="alert" hidden>브라우저에 저장할 수 없습니다. 페이지를 닫으면 진행도가 사라질 수 있습니다.</div>
+  <div id="detailView"><div id="detailHost"></div></div>
+  <section id="quickView" hidden>
+  <div class="heading"><div><h2>숙제 현황</h2><p id="dateLabel"></p></div></div>
   <section class="metrics" aria-label="숙제 요약">
     <article class="metric"><span>오늘 · 의뢰</span><strong id="dailyMetric">0 / 0</strong><div class="progress"><i id="dailyProgress"></i></div><small id="eligibleMetric"></small></article>
     <article class="metric"><span>직접 완료</span><strong id="manualMetric">0 / 5</strong><div class="progress"><i id="manualProgress"></i></div><small id="dispatchMetric"></small></article>
@@ -39,10 +48,11 @@
   </section>
   <p class="note">1700 이상 및 선행 퀘스트 완료 시 이용 가능한 콘텐츠입니다. 아이템 레벨은 수정할 수 있으며 실제 입장 조건·골드 지정은 게임에서 확인해 주세요.</p>
   <section class="panel" style="margin-top:20px"><div class="section-head"><h2>원정대 공용 체크</h2><span class="count">원정대 1회 관리</span></div><div class="shared" id="sharedTasks"></div></section>
-  <div class="heading"><div><h2>캐릭터별 진행도</h2><p>직접 완료 5회 이후 즉완 체크가 열립니다. 실제 플레이를 대신하지 않습니다.</p></div><span id="characterCount" class="count"></span></div>
+  <div class="heading"><div><h2>캐릭터별 진행도</h2><p>직접 완료 5회 이후 즉완 체크가 열립니다. 레이드 횟수 체크와 상세 관문 체크는 별도로 기록됩니다.</p></div><span id="characterCount" class="count"></span></div>
   <div class="filter" id="filters"><button data-filter="all" aria-pressed="true">전체</button><button data-filter="0" aria-pressed="false">주력 6</button><button data-filter="1" aria-pressed="false">2군 6</button><button data-filter="2" aria-pressed="false">3군 3</button><button data-filter="ready" aria-pressed="false">1700 이상</button><button data-filter="remaining" aria-pressed="false">오늘 남음</button></div>
-  <div id="groups"></div>
-  <footer class="foot"><span>한국 시간 매일 06:00 / 수요일 06:00 자동 초기화 · 레벨은 유지됩니다.</span><button class="mini" id="resetProgress">진행도 초기화</button></footer>
+  <input class="quick-search" id="quickSearch" type="search" placeholder="캐릭터 · 직업 검색" aria-label="빠른 체크 검색"><div id="groups"></div>
+  <footer class="foot"><span>한국 시간 매일 06:00 / 수요일 06:00 자동 초기화 · 레벨은 유지됩니다.</span><button class="mini" id="resetProgress">빠른 체크 초기화</button></footer>
+  </section>
 </main>
 <script>
 'use strict';
@@ -50,39 +60,133 @@ const sealed = {"salt":"fbvNoqvYXTLnjAAg7eeDCg==","iv":"c0BIdoKHMKeeDnqP","itera
 const KEY='loa-personal-progress-v1';
 const el=id=>document.getElementById(id);
 const from64=value=>Uint8Array.from(atob(value),c=>c.charCodeAt(0));
-const groups=['주력 6 (예정)','2군 6','3군 3'];
-let roster=[], state=null, filter='all', resetTimer=null;
+const groups=['주력','2군','3군'];
+let roster=[], baseRoster=[], state=null, filter='all', query='', resetTimer=null, view='detail', frame=null, bridgeToken=0, apiKeyMemory='';
 const sharedTasks=[['island','모험섬','일일','day'],['companions','동료 원정대 보상 확인','일일 확인','day'],['worldboss','월드 보스 에온','주간','week'],['compass','황금 나침반 보상 수령','주간','week']];
 function cycle(now=Date.now()){const d=new Date(now+3*3600000);const day=d.toISOString().slice(0,10);d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+4)%7);return {day,week:d.toISOString().slice(0,10)}}
-function fresh(){return {...cycle(),levels:{},daily:{},weekly:{},sharedDay:{},sharedWeek:{}}}
-function load(){let s=fresh();try{const data=JSON.parse(localStorage.getItem(KEY)||'null');if(data&&typeof data==='object'){for(const k of Object.keys(s)){if(data[k]!==undefined)s[k]=data[k]}}}catch(e){el('storageWarning').hidden=false}return s}
+function fresh(){return {...cycle(),levels:{},daily:{},weekly:{},sharedDay:{},sharedWeek:{},detail:null,detailNeedsSeed:false,detailApiKey:''}}
+const clone=x=>JSON.parse(JSON.stringify(x));
+const record=x=>x&&typeof x==='object'&&!Array.isArray(x);
+const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
+function validDetail(data){
+  const validTasks=rows=>rows==null||(Array.isArray(rows)&&rows.every(t=>record(t)&&(!t.gates||(Array.isArray(t.gates)&&t.gates.every(record)))));
+  return record(data)&&Array.isArray(data.activeCharacters)&&data.activeCharacters.length<=200&&data.activeCharacters.every(c=>record(c)&&typeof c.characterName==='string'&&c.characterName.length>0&&validTasks(c.dailyTasks)&&validTasks(c.weeklyTasks))&&(!data.settings||record(data.settings))&&(!data.apiRoster||(record(data.apiRoster)&&Array.isArray(data.apiRoster.characters)&&data.apiRoster.characters.every(record)));
+}
+function normalizeProgress(data){
+  const s=fresh();
+  if(!record(data))return s;
+  for(const k of ['levels','daily','weekly','sharedDay','sharedWeek'])if(record(data[k]))s[k]=data[k];
+  for(const k of ['day','week'])if(typeof data[k]==='string')s[k]=data[k];
+  if(validDetail(data.detail))s.detail=data.detail;
+  s.detailNeedsSeed=!!data.detailNeedsSeed;
+  if(typeof data.detailApiKey==='string')s.detailApiKey=data.detailApiKey;
+  return s;
+}
+function load(){try{return normalizeProgress(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){el('storageWarning').hidden=false;return fresh()}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));el('storageWarning').hidden=true;el('storageState').textContent='브라우저에 자동 저장'}catch(e){el('storageWarning').hidden=false;el('storageState').textContent='저장 실패'}}
 function rollover(){const p=cycle();let updated=false;if(state.day!==p.day){state.day=p.day;state.daily={};state.sharedDay={};updated=true}if(state.week!==p.week){state.week=p.week;state.weekly={};state.sharedWeek={};updated=true}return updated}
-const lvl=c=>Number.isFinite(Number(state.levels[c.id]))&&state.levels[c.id]!==undefined?Number(state.levels[c.id]):c.level;
+const lvl=c=>Number.isFinite(Number(state.levels[c.id]))&&state.levels[c.id]!==undefined?Number(state.levels[c.id]):Number(c.level)||0;
 const ready=c=>lvl(c)>=1700;
 const daily=c=>{const v=state.daily[c.id];return Array.isArray(v)?v.slice(0,5).filter(x=>x==='m'||x==='d'):[]};
 const weekly=c=>{const v=state.weekly[c.id]||{};return {raids:Array.isArray(v.raids)?[Boolean(v.raids[0]),Boolean(v.raids[1])]:[false,false],frontier:Boolean(v.frontier)}};
 const manualCount=()=>roster.reduce((a,c)=>a+daily(c).filter(x=>x==='m').length,0);
 function pct(n,d){return d?Math.min(100,n/d*100):0}
-function button(text,cls,action,id,index,disabled,pressed,label){return '<button type="button" class="'+cls+'" data-action="'+action+'" data-id="'+id+'"'+(index!==undefined?' data-index="'+index+'"':'')+(disabled?' disabled':'')+(pressed!==undefined?' aria-pressed="'+pressed+'"':'')+(label?' aria-label="'+label+'"':'')+'>'+text+'</button>'}
+function button(text,cls,action,id,index,disabled,pressed,label){return '<button type="button" class="'+cls+'" data-action="'+action+'" data-id="'+esc(id)+'"'+(index!==undefined?' data-index="'+index+'"':'')+(disabled?' disabled':'')+(pressed!==undefined?' aria-pressed="'+pressed+'"':'')+(label?' aria-label="'+label+'"':'')+'>'+text+'</button>'}
 function render(){if(!state)return;const changed=rollover();if(changed)save();const eligible=roster.filter(ready);const m=manualCount(),den=eligible.length*5;const dc=eligible.reduce((n,c)=>n+daily(c).length,0);const rc=eligible.reduce((n,c)=>n+weekly(c).raids.filter(Boolean).length,0);const fc=eligible.filter(c=>weekly(c).frontier).length;el('dailyMetric').textContent=dc+' / '+den;el('dailyProgress').style.width=pct(dc,den)+'%';el('eligibleMetric').textContent=eligible.length+'명 가능 · '+(roster.length-eligible.length)+'명 육성 대기';el('manualMetric').textContent=m+' / 5';el('manualProgress').style.width=pct(m,5)+'%';el('dispatchMetric').textContent=m>=5?'즉시 완료 체크 가능':'즉시 완료까지 '+(5-m)+'회';el('raidMetric').textContent=rc+' / '+eligible.length*2;el('raidProgress').style.width=pct(rc,eligible.length*2)+'%';el('frontierMetric').textContent=fc+' / '+eligible.length;el('frontierProgress').style.width=pct(fc,eligible.length)+'%';el('characterCount').textContent='총 '+roster.length+'명';el('dateLabel').textContent=state.day+' · 주간 '+state.week+' 시작';
 el('sharedTasks').innerHTML=sharedTasks.map(([id,name,period,key])=>'<label><input type="checkbox" data-shared="'+id+'" '+((key==='day'?state.sharedDay:state.sharedWeek)[id]?'checked':'')+'><span><b>'+name+'</b><small>'+period+'</small></span></label>').join('');
-const selected=c=>filter==='all'||String(c.group)===filter||(filter==='ready'&&ready(c))||(filter==='remaining'&&ready(c)&&daily(c).length<5);
+const selected=c=>(!query||[c.name,c.job,lvl(c)].join(' ').toLowerCase().includes(query))&&(filter==='all'||String(c.group)===filter||(filter==='ready'&&ready(c))||(filter==='remaining'&&ready(c)&&daily(c).length<5));
 const list=groups.map((name,group)=>{const chars=roster.filter(c=>c.group===group&&selected(c));if(!chars.length)return '';let html='<section class="section"><div class="section-head"><h2>'+name+' <span class="count">'+chars.length+'명</span></h2><span class="count">'+chars.filter(ready).length+'명 1700 이상</span></div><div class="roster"><div class="roster-header"><span>캐릭터 / 아이템 레벨</span><span>모험가 의뢰 · 일일 5회</span><span>레이드 골드 · 주간 2회</span><span>주간 추가 숙제</span></div>';
-for(const c of chars){const ok=ready(c),d=daily(c),w=weekly(c),disp=d.filter(x=>x==='d').length;html+='<article class="character '+(!ok?'locked-char':'')+'"><div class="identity"><span class="class-tile">'+c.job.slice(0,2)+'</span><div><strong>'+c.name+'</strong><small>'+c.job+(c.event?' · <span class="event-marker">성장 이벤트</span>':'')+'</small><div class="level-line"><input class="level" type="number" inputmode="decimal" min="0" max="2500" step="0.01" aria-label="'+c.name+' 아이템 레벨" data-level="'+c.id+'" value="'+lvl(c)+'"><span class="badge '+(c.event?'event':'')+'">'+(ok?'1700+':'육성 대기')+'</span></div></div></div><div class="task daily-task"><div class="task-title"><span>일일 의뢰</span><span>'+d.length+'/5'+(disp?' · 즉완 '+disp:'')+'</span></div><div class="steps">'+Array.from({length:5},(_,i)=>'<span class="step '+(d[i]==='m'?'checked':d[i]==='d'?'dispatched':'')+'">'+(d[i]==='m'?'✓':d[i]==='d'?'즉':i+1)+'</span>').join('')+'</div><div class="daily-control">'+button('+ 직접','mini','manual',c.id,undefined,!ok||d.length>=5)+button('+ 즉완','mini','dispatch',c.id,undefined,!ok||d.length>=5||m<5)+button('남은 즉완','mini','dispatch-all',c.id,undefined,!ok||d.length>=5||m<5)+button('−','mini','undo',c.id,undefined,d.length===0,undefined,'마지막 의뢰 체크 취소')+'</div></div><div class="task"><div class="task-title"><span>레이드</span><span>'+w.raids.filter(Boolean).length+'/2</span></div><div class="steps">'+w.raids.map((x,i)=>button(x?'✓':i+1,'step raid '+(x?'checked':''),'raid',c.id,i,!ok,x,'레이드 '+(i+1)+'회 완료')).join('')+'</div></div><div class="secondary"><span class="task-title">가디언 프론티어</span>'+button(w.frontier?'✓ 완료':'완료 체크','finish '+(w.frontier?'on':''),'frontier',c.id,undefined,!ok,w.frontier)+'</div></article>'}
+for(const c of chars){const ok=ready(c),d=daily(c),w=weekly(c),disp=d.filter(x=>x==='d').length;html+='<article class="character '+(!ok?'locked-char':'')+'"><div class="identity"><span class="class-tile">'+esc(c.job.slice(0,2))+'</span><div><strong>'+esc(c.name)+'</strong><small>'+esc(c.job)+(c.event?' · <span class="event-marker">성장 이벤트</span>':'')+'</small><div class="level-line"><input class="level" type="number" inputmode="decimal" min="0" max="2500" step="0.01" aria-label="'+esc(c.name)+' 아이템 레벨" data-level="'+esc(c.id)+'" value="'+lvl(c)+'"><span class="badge '+(c.event?'event':'')+'">'+(ok?'1700+':'육성 대기')+'</span></div></div></div><div class="task daily-task"><div class="task-title"><span>일일 의뢰</span><span>'+d.length+'/5'+(disp?' · 즉완 '+disp:'')+'</span></div><div class="steps">'+Array.from({length:5},(_,i)=>'<span class="step '+(d[i]==='m'?'checked':d[i]==='d'?'dispatched':'')+'">'+(d[i]==='m'?'✓':d[i]==='d'?'즉':i+1)+'</span>').join('')+'</div><div class="daily-control">'+button('+ 직접','mini','manual',c.id,undefined,!ok||d.length>=5)+button('+ 즉완','mini','dispatch',c.id,undefined,!ok||d.length>=5||m<5)+button('남은 즉완','mini','dispatch-all',c.id,undefined,!ok||d.length>=5||m<5)+button('−','mini','undo',c.id,undefined,d.length===0,undefined,'마지막 의뢰 체크 취소')+'</div></div><div class="task"><div class="task-title"><span>레이드</span><span>'+w.raids.filter(Boolean).length+'/2</span></div><div class="steps">'+w.raids.map((x,i)=>button(x?'✓':i+1,'step raid '+(x?'checked':''),'raid',c.id,i,!ok,x,'레이드 '+(i+1)+'회 완료')).join('')+'</div></div><div class="secondary"><span class="task-title">가디언 프론티어</span>'+button(w.frontier?'✓ 완료':'완료 체크','finish '+(w.frontier?'on':''),'frontier',c.id,undefined,!ok,w.frontier)+'</div></article>'}
 return html+'</div></section>'}).join('');
 el('groups').innerHTML=list||'<div class="empty">조건에 맞는 캐릭터가 없습니다.</div>';
-el('filters').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===filter)));
+el('filters').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.filter===filter));if(/^[0-2]$/.test(b.dataset.filter)){const g=Number(b.dataset.filter);b.textContent=groups[g]+' '+roster.filter(c=>c.group===g).length;}});
 }
+function toDetail(c){
+  const level=lvl(c),server=String(c.serverName||'');
+  return {key:server+'::'+c.name,personalId:c.id,personalGroup:c.group,serverName:server,characterName:c.name,characterClassName:c.job,characterLevel:0,itemAvgLevel:level,itemAvgLevelText:String(level),profile:null,goldCharacter:c.group===0,favorite:false,extraGoals:[],dailyTasks:[],weeklyTasks:[]};
+}
+function seedBoard(){
+  const chars=roster.map(toDetail), candidates=new Map([...baseRoster.map(toDetail),...chars].map(c=>[c.key,c]));
+  return {version:13,meta:{dailyCycle:state.day,weeklyCycle:state.week},settings:{characterName:chars[0]?.characterName||'',rememberApiKey:false,autoAssign:true,autoDaily:true,autoWeekly:true,recommendCount:2},apiRoster:{fetchedAt:null,characters:Array.from(candidates.values())},activeCharacters:chars};
+}
+function reconcile(detail){
+  if(!validDetail(detail))return;
+  const previous=new Map([...baseRoster,...roster].map(c=>[c.id,c]));
+  const byName=new Map([...baseRoster,...roster].map(c=>[c.name,c]));
+  const used=new Set();
+  roster=detail.activeCharacters.map(c=>{
+    const match=previous.get(c.personalId)||byName.get(c.characterName);
+    let id=match?.id||c.personalId||('custom-'+crypto.randomUUID());
+    if(used.has(id))id='custom-'+crypto.randomUUID();
+    used.add(id);
+    const group=match?.group??(Number.isInteger(c.personalGroup)&&c.personalGroup>=0&&c.personalGroup<=2?c.personalGroup:2);
+    const level=Number(c.itemAvgLevel);
+    if(Number.isFinite(level)&&level>=0&&level<=2500)state.levels[id]=level;
+    c.personalId=id;c.personalGroup=group;
+    return {id,group,name:String(c.characterName),job:String(c.characterClassName||match?.job||'캐릭터'),level:Number.isFinite(level)?level:0,serverName:String(c.serverName||''),event:!!match?.event};
+  });
+}
+function updateDetailLevel(id,val){
+  if(!state.detail)return;
+  const active=state.detail.activeCharacters.find(c=>c.personalId===id);
+  if(active){active.itemAvgLevel=val;active.itemAvgLevelText=String(val);}
+  for(const c of state.detail.apiRoster?.characters||[])if(c.personalId===id||(active&&c.characterName===active.characterName)){c.itemAvgLevel=val;c.itemAvgLevelText=String(val);}
+}
+function removeFrame(){bridgeToken++;if(frame){frame.remove();frame=null;}}
+function openView(next){
+  if(!state)return;
+  view=next;
+  el('detailTab').setAttribute('aria-pressed',String(next==='detail'));
+  el('quickTab').setAttribute('aria-pressed',String(next==='quick'));
+  el('detailView').hidden=next!=='detail';
+  el('quickView').hidden=next!=='quick';
+  if(next==='detail'){
+    if(frame)return;
+    frame=document.createElement('iframe');
+    frame.className='detail-frame';
+    frame.title='개인 상세 숙제 및 설정';
+    frame.src='./?personal=1';
+    el('detailHost').replaceChildren(frame);
+  }else{
+    removeFrame();render();
+  }
+}
+window.getPersonalBoardBridge=function(child){
+  if(!state||!frame||frame.contentWindow!==child||view!=='detail')return null;
+  const token=bridgeToken;
+  const active=()=>{if(!state||!frame||frame.contentWindow!==child||bridgeToken!==token)throw new Error('잠긴 숙제판입니다.');};
+  return {
+    initial:!state.detail||state.detailNeedsSeed,
+    load(){active();return clone(state.detail||seedBoard());},
+    save(data){active();if(!validDetail(data))throw new Error('숙제 데이터 형식 오류');reconcile(data);state.detail=clone(data);state.detailNeedsSeed=false;save();render();},
+    getApiKey(){active();return apiKeyMemory||state.detailApiKey||'';},
+    setApiKey(key,remember){active();apiKeyMemory=key||'';state.detailApiKey=remember?apiKeyMemory:'';save();},
+    reset(){active();state.detail=seedBoard();state.detailNeedsSeed=true;state.detailApiKey='';apiKeyMemory='';save();},
+    exportBackup(data){active();const progress=clone(state);progress.detail=clone(data);delete progress.detailApiKey;return {app:'LOA Personal Homework V2',exportedAt:new Date().toISOString(),data:progress};},
+    importBackup(payload){
+      active();const data=payload?.data||payload;
+      if(validDetail(data)){
+        reconcile(data);state.detail=clone(data);state.detailNeedsSeed=false;save();return;
+      }
+      if(!record(data)||!validDetail(data.detail)||!record(data.levels)||!record(data.daily)||!record(data.weekly))throw new Error('백업 형식 오류');
+      const keepKey=state.detailApiKey;
+      state=normalizeProgress(data);state.detailApiKey=keepKey;
+      reconcile(state.detail);rollover();save();
+    }
+  };
+};
+el('detailTab').addEventListener('click',()=>openView('detail'));
+el('quickTab').addEventListener('click',()=>openView('quick'));
+el('quickSearch').addEventListener('input',e=>{query=e.target.value.trim().toLowerCase();render()});
 async function decrypt(password){const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:from64(sealed.salt),iterations:sealed.iterations,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['decrypt']);const bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:from64(sealed.iv)},key,from64(sealed.data));return JSON.parse(new TextDecoder().decode(bytes))}
-el('unlockForm').addEventListener('submit',async e=>{e.preventDefault();const p=el('password');el('unlockButton').disabled=true;el('unlockError').textContent='확인 중…';try{roster=await decrypt(p.value);state=load();rollover();save();p.value='';el('lock').hidden=true;el('dashboard').hidden=false;document.title='LOA Hub · 전용 숙제판';render();resetTimer=setInterval(()=>{if(state&&rollover()){save();render()}},30000)}catch(e){el('unlockError').textContent='비밀번호가 올바르지 않거나 보안 브라우저 환경이 아닙니다.';p.select()}finally{el('unlockButton').disabled=false}});
-el('lockButton').addEventListener('click',()=>{clearInterval(resetTimer);roster=[];state=null;filter='all';el('groups').replaceChildren();el('sharedTasks').replaceChildren();el('dashboard').hidden=true;el('lock').hidden=false;el('password').value='';el('unlockError').textContent='';document.title='LOA Hub';el('password').focus()});
+el('unlockForm').addEventListener('submit',async e=>{e.preventDefault();const p=el('password');el('unlockButton').disabled=true;el('unlockError').textContent='확인 중…';try{baseRoster=await decrypt(p.value);roster=baseRoster.map(c=>({...c}));state=load();if(state.detail)reconcile(state.detail);rollover();save();p.value='';el('lock').hidden=true;el('dashboard').hidden=false;document.title='LOA Hub · 전용 숙제판';render();openView('detail');resetTimer=setInterval(()=>{if(state&&rollover()){save();render()}},30000)}catch(e){el('unlockError').textContent='비밀번호가 올바르지 않거나 보안 브라우저 환경이 아닙니다.';p.select()}finally{el('unlockButton').disabled=false}});
+el('lockButton').addEventListener('click',()=>{clearInterval(resetTimer);removeFrame();roster=[];baseRoster=[];state=null;apiKeyMemory='';filter='all';query='';el('quickSearch').value='';el('groups').replaceChildren();el('sharedTasks').replaceChildren();el('dashboard').hidden=true;el('lock').hidden=false;el('password').value='';el('unlockError').textContent='';document.title='LOA Hub';el('password').focus()});
 el('groups').addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b||!state||b.disabled)return;rollover();const c=roster.find(x=>x.id===b.dataset.id);if(!c)return;const d=daily(c),w=weekly(c);switch(b.dataset.action){case 'manual':if(ready(c)&&d.length<5)d.push('m');break;case 'dispatch':if(ready(c)&&d.length<5&&manualCount()>=5)d.push('d');break;case 'dispatch-all':if(ready(c)&&manualCount()>=5)while(d.length<5)d.push('d');break;case 'undo':d.pop();break;case 'raid':if(ready(c))w.raids[Number(b.dataset.index)]=!w.raids[Number(b.dataset.index)];break;case 'frontier':if(ready(c))w.frontier=!w.frontier;break}state.daily[c.id]=d;state.weekly[c.id]=w;save();render()});
-el('groups').addEventListener('change',e=>{const input=e.target.closest('[data-level]');if(!input||!state)return;const val=Number(input.value);if(!input.value.trim()||!Number.isFinite(val)||val<0||val>2500){render();return}state.levels[input.dataset.level]=Math.round(val*100)/100;save();render()});
+el('groups').addEventListener('change',e=>{const input=e.target.closest('[data-level]');if(!input||!state)return;const val=Number(input.value);if(!input.value.trim()||!Number.isFinite(val)||val<0||val>2500){render();return}state.levels[input.dataset.level]=Math.round(val*100)/100;updateDetailLevel(input.dataset.level,state.levels[input.dataset.level]);save();render()});
 el('sharedTasks').addEventListener('change',e=>{const input=e.target.closest('[data-shared]');if(!input||!state)return;rollover();const task=sharedTasks.find(x=>x[0]===input.dataset.shared);if(!task)return;(task[3]==='day'?state.sharedDay:state.sharedWeek)[task[0]]=input.checked;save();render()});
 el('filters').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;filter=b.dataset.filter;render()});
-el('resetProgress').addEventListener('click',()=>{if(!state||!confirm('일일·주간 진행도를 모두 초기화할까요? 아이템 레벨은 유지됩니다.'))return;const levels=state.levels;state=fresh();state.levels=levels;save();render()});
-window.addEventListener('storage',e=>{if(state&&e.key===KEY){state=load();render()}});
+el('resetProgress').addEventListener('click',()=>{if(!state||!confirm('빠른 체크의 일일·주간 진행도만 초기화할까요? 상세 숙제와 아이템 레벨은 유지됩니다.'))return;Object.assign(state,cycle(),{daily:{},weekly:{},sharedDay:{},sharedWeek:{}});save();render()});
+window.addEventListener('storage',e=>{if(state&&e.key===KEY){state=load();roster=baseRoster.map(c=>({...c}));if(state.detail)reconcile(state.detail);render();if(view==='detail'){removeFrame();openView('detail')}}});
 window.addEventListener('focus',()=>{if(state&&rollover()){save();render()}});
 </script>
 </body></html>
