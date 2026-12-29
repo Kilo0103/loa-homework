@@ -95,3 +95,5 @@
 .roster-select:hover{color:var(--accent)}
 .dashboard-page .roster-card[data-action=open]{cursor:pointer}
 .dashboard-page .metric strong{letter-spacing:-.5px}
+
+@media(max-width:680px){.dashboard-page .nav a,.dashboard-page .nav button{padding:9px 3px;flex:1;justify-content:center}}

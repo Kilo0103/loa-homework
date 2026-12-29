@@ -28,3 +28,11 @@ jobs:
           node planner/browser-test.cjs
           node planner/roster.browser-test.cjs
           node planner/lookup-api.browser-test.cjs
+      - name: Save synthetic layout screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: planner-dashboard-screenshots
+          path: /tmp/loa-*.png
+          if-no-files-found: ignore
+          retention-days: 7

@@ -103,4 +103,4 @@ document.addEventListener('change',async e=>{
 });
 document.addEventListener('submit',e=>{if(e.target.id!=='add-form')return;e.preventDefault();const data={};e.target.querySelectorAll('[data-field]').forEach(x=>data[x.dataset.field]=x.type==='checkbox'?x.checked:x.type==='number'?x.value===''?null:Number(x.value):x.value.trim());if(!data.name)return;const c=character(data);state.characters.push(c);persist(false);detail(c.id,{focus:true})});
 $('add').onclick=add;$('roster').onclick=showRoster;$('settings').onclick=settings;$('close').onclick=closePanel;$('back-detail').onclick=closePanel;$('search').oninput=render;$('filter').onchange=render;document.querySelectorAll('[data-future]').forEach(b=>b.onclick=()=>{$('future').hidden=false;$('future').textContent=b.dataset.future+' · 다음 단계 예정. 현재는 실제 숙제와 보유 자산만 저장합니다.'});
-if(!storageError)save();render();setInterval(()=>{if(rollover(state)){persist(false);if(detailId)detail(detailId)}},30000);
+if(!storageError)save();render();for(const id of ['add','roster','settings'])$(id).disabled=false;setInterval(()=>{if(rollover(state)){persist(false);if(detailId)detail(detailId)}},30000);
