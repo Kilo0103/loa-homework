@@ -23,22 +23,14 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Unit and browser smoke tests
         run: |
-          for test in planner/*.test.mjs; do node "$test" || exit; done
           export CHROMIUM_PATH="$(node -e 'console.log(require("playwright").chromium.executablePath())')"
-          node planner/theme.test.cjs
-          node planner/theme.browser-test.cjs
-          node planner/browser-test.cjs
-          node planner/server-roster.browser-test.cjs
-          node planner/roster.browser-test.cjs
-          node planner/lookup-api.browser-test.cjs
-          node planner/subpages.browser-test.cjs
-          node planner/efficiency-table.browser-test.cjs
-          node planner/efficiency.browser-test.cjs
-          node planner/growth-generator.browser-test.cjs
-          node planner/reward.browser-test.cjs
-          node planner/companion.browser-test.cjs
-          node planner/companion-selection.browser-test.cjs
-          node planner/inner.browser-test.cjs
+          failed=0
+          for test in planner/*.test.mjs planner/theme.test.cjs planner/efficiency-table.browser-test.cjs planner/efficiency.browser-test.cjs planner/growth-generator.browser-test.cjs planner/reward.browser-test.cjs planner/theme.browser-test.cjs planner/browser-test.cjs planner/server-roster.browser-test.cjs planner/roster.browser-test.cjs planner/lookup-api.browser-test.cjs planner/subpages.browser-test.cjs planner/companion.browser-test.cjs planner/companion-selection.browser-test.cjs planner/inner.browser-test.cjs; do
+            echo "::group::$test"
+            node "$test" || { echo "::error::$test failed"; failed=1; }
+            echo "::endgroup::"
+          done
+          exit "$failed"
       - name: Save synthetic layout screenshots
         if: always()
         uses: actions/upload-artifact@v4

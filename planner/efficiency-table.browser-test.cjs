@@ -24,7 +24,7 @@ async function layout(page,label){
    await page.locator('#lookup-status').getByText('공식 프로필 조회 성공 (공용)',{exact:false}).waitFor({timeout:5000}).catch(async e=>{throw new Error('lookup status: '+await page.locator('#lookup-status').textContent()+'; errors: '+errors.join('; '),{cause:e})});
    assert.equal(await page.locator('#header-search-slot #lookup-form').count(),1);
    assert.equal(await page.getByRole('heading',{name:'성장 효율표',exact:true}).count(),1);
-   await page.locator('#auto-condition-disclosure summary').click();await page.locator('#auto-orb').fill('0');await page.locator('#auto-orb').blur();
+   await page.locator('#auto-condition-disclosure > summary').click();await page.locator('#auto-orb').fill('0');await page.locator('#auto-orb').blur();
    await page.locator('#manual-candidate summary').click();const form=page.locator('#candidate');
    async function add(name,delta,g,group,material='',amount=0){
     await form.locator('[name=kind]').selectOption('manual');await form.locator('[name=name]').fill(name);await form.locator('[name=deltaP]').fill(String(delta));
@@ -48,7 +48,7 @@ async function layout(page,label){
    await ranked.filter({hasText:'장신구 연마 2→3'}).getByText('유통 골드 예산 부족',{exact:false}).waitFor();
    await layout(page,'expanded '+width);
    await page.locator('#trade').fill('');await page.locator('#trade').blur();
-   await page.locator('#material-prices summary').click();await page.locator('#manual-candidate summary').click();await page.locator('#auto-condition-disclosure summary').click();
+   await page.locator('#material-prices summary').click();await page.locator('#manual-candidate summary').click();await page.locator('#auto-condition-disclosure > summary').click();
    await page.evaluate(()=>window.scrollTo(0,0));
    await page.screenshot({path:'/tmp/loa-ranked-'+width+'.png'});
    await layout(page,'compact '+width);
