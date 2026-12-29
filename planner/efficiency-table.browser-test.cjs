@@ -15,13 +15,13 @@ async function layout(page,label){
   await new Promise(r=>setTimeout(r,500));browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox']});
   for(const width of [320,390,768,1024,1440]){
    const page=await browser.newPage({viewport:{width,height:900},colorScheme:width===390||width===1440?'dark':'light'}),errors=[];page.on('pageerror',e=>errors.push(e.message));
-   const mock={ArmoryProfile:{CharacterName:'표 검수',CharacterClassName:'인파이터',ItemAvgLevel:'1710',CombatPower:'1000',ServerName:'카마인'},ArmoryEngraving:{Effects:[{Name:'원한',Grade:'유물',Level:0,EnhanceLevel:1}]},ArmoryEquipment:[],ArmorySkills:[],ArkGrid:{Slots:[]}};
+   const mock={ArmoryProfile:{CharacterName:'표검수',CharacterClassName:'인파이터',ItemAvgLevel:'1710',CombatPower:'1000',ServerName:'카마인'},ArmoryEngraving:{Effects:[{Name:'원한',Grade:'유물',Level:0,EnhanceLevel:1}]},ArmoryEquipment:[],ArmorySkills:[],ArkGrid:{Slots:[]}};
    await page.route('https://loa-homework-central-lookup.kyjkyj0816.workers.dev/**',route=>route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':base},body:JSON.stringify(mock)}));
    await page.goto(base+'/planner/efficiency.html');
    assert.equal(await page.locator('#eff-workspace').isVisible(),false);
    assert.equal(await page.locator('#landing-search-slot #lookup-form').count(),1);
-   await page.locator('#lookup-name').fill('표 검수');await page.locator('#lookup-name').press('Enter');
-   await page.locator('#lookup-status').getByText('공식 프로필 조회 성공 (공용)',{exact:false}).waitFor();
+   await page.locator('#lookup-name').fill('표검수');await page.locator('#lookup-name').press('Enter');
+   await page.locator('#lookup-status').getByText('공식 프로필 조회 성공 (공용)',{exact:false}).waitFor({timeout:5000}).catch(async e=>{throw new Error('lookup status: '+await page.locator('#lookup-status').textContent()+'; errors: '+errors.join('; '),{cause:e})});
    assert.equal(await page.locator('#header-search-slot #lookup-form').count(),1);
    assert.equal(await page.getByRole('heading',{name:'성장 효율표',exact:true}).count(),1);
    await page.locator('#auto-condition-disclosure summary').click();await page.locator('#auto-orb').fill('0');await page.locator('#auto-orb').blur();
