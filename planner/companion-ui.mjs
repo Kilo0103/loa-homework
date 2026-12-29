@@ -1,4 +1,5 @@
-import {GOALS,loadCompanion,saveCompanion,amount} from './companion-core.mjs';
+import {serverLabel,serverGroups} from './state.mjs';
+import {GOALS,loadCompanionFor,saveCompanionFor,amount} from './companion-core.mjs';
 const h=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 export const fmt=v=>v==null?'미확인':Number(v).toLocaleString('ko-KR',{maximumFractionDigits:4});
 const n=v=>amount(v)??0;
@@ -8,8 +9,9 @@ export function stockMarkup(s,full=false){
 export function applyStock(s,f,full=false){s.stock={growth:n(f.get('growth')),awakening:n(f.get('awakening'))};if(full)s.forecast={enabled:f.has('enabled'),growth:n(f.get('fg')),awakening:n(f.get('fa')),source:String(f.get('source')||'').trim()};return s}
 export function goalsMarkup(s){return '<form class="cp-goals-form"><div class="checks">'+GOALS.map(([k,label])=>'<label><input type="checkbox" name="'+k+'" '+(s.goals[k]?'checked':'')+'>'+h(label)+'</label>').join('')+'</div><div class="fields"><label>현재 토벌 단계<input type="number" min="0" step="1" name="stage" value="'+h(s.expedition.stage)+'"></label><label>목표 토벌 단계<input type="number" min="0" step="1" name="target" value="'+h(s.expedition.target)+'"></label><label>탐사/연구 진행 및 실제 배치<input name="exploreNote" maxlength="120" value="'+h(s.expedition.note)+'"></label></div><label>실제 진행 메모<input name="note" maxlength="120" value="'+h(s.note)+'"></label><button>내실 진행 저장</button></form>'}
 export function applyGoals(s,f){for(const [k] of GOALS)s.goals[k]=f.has(k);s.note=String(f.get('note')||'').trim();s.expedition={stage:amount(f.get('stage')),target:amount(f.get('target')),note:String(f.get('exploreNote')||'').trim()};return s}
-export function renderDashboardCompanion(root){
- if(!root)return;const s=loadCompanion(localStorage);
- root.innerHTML='<div class="rowline"><h2>동료 · 내실 현황</h2><a class="small" href="./companion.html">동료 효율표 →</a></div><p class="task-meta">계획 '+s.plans.length+'명 · 내실 체크 '+Object.values(s.goals).filter(Boolean).length+'/'+GOALS.length+' · 원정대 공유</p>'+stockMarkup(s);
- root.querySelector('form').onsubmit=e=>{e.preventDefault();try{const latest=loadCompanion(localStorage);saveCompanion(localStorage,applyStock(latest,new FormData(e.target)));renderDashboardCompanion(root);root.querySelector('form').insertAdjacentHTML('beforeend','<span role="status">저장 완료</span>')}catch{root.querySelector('form').insertAdjacentHTML('beforeend','<span role="status">저장 실패</span>')}}
+export function renderDashboardCompanion(root,board,key){
+ if(!root)return;if(key===undefined){root.innerHTML='<div class="rowline"><h2>동료 · 내실 현황</h2><a class="small" href="./companion.html">동료 효율표 →</a></div><p class="task-meta">동료 보유량은 서버별로 분리됩니다. 동료 효율표에서 사용할 원정대를 선택하세요.</p>';return}
+ const s=loadCompanionFor(localStorage,board,key);
+ root.innerHTML='<div class="rowline"><h2>동료 · 내실 현황</h2><a class="small" href="./companion.html">동료 효율표 →</a></div><p class="task-meta">계획 '+s.plans.length+'명 · 내실 체크 '+Object.values(s.goals).filter(Boolean).length+'/'+GOALS.length+' · '+h(key===null?'서버 미지정':serverLabel(key))+' 원정대 공유</p>'+stockMarkup(s);
+ root.querySelector('form').onsubmit=e=>{e.preventDefault();try{const latest=loadCompanionFor(localStorage,board,key);saveCompanionFor(localStorage,board,key,applyStock(latest,new FormData(e.target)));renderDashboardCompanion(root,board,key);root.querySelector('form').insertAdjacentHTML('beforeend','<span role="status">저장 완료</span>')}catch{root.querySelector('form').insertAdjacentHTML('beforeend','<span role="status">저장 실패</span>')}}
 }

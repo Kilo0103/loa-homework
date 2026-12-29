@@ -28,6 +28,7 @@ jobs:
           node planner/theme.test.cjs
           node planner/theme.browser-test.cjs
           node planner/browser-test.cjs
+          node planner/server-roster.browser-test.cjs
           node planner/roster.browser-test.cjs
           node planner/lookup-api.browser-test.cjs
           node planner/subpages.browser-test.cjs

@@ -1,21 +1,29 @@
 import {renderSelection} from './companion-selection-ui.mjs';
-import {KEY,fresh,normalize} from './state.mjs';
-import {COMPANION_KEY,amount,loadCompanion,saveCompanion,newPlan,evaluateCompanion,rosterImpact} from './companion-core.mjs';
+import {KEY,fresh,normalize,serverGroups,serverCharacters,serverLabel} from './state.mjs';
+import {COMPANION_KEY,amount,loadCompanionFor,saveCompanionFor,newPlan,evaluateCompanion,rosterImpact} from './companion-core.mjs';
 import {stockMarkup,applyStock,goalsMarkup,applyGoals,fmt} from './companion-ui.mjs';
 const $=id=>document.getElementById(id),h=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
-let s=loadCompanion(localStorage),board=fresh(),timer;
+let board=fresh(),scope=null,s,timer;
 const openPlans=new Set();
 function readBoard(){try{board=normalize(JSON.parse(localStorage.getItem(KEY)||'null'))}catch{board=fresh()}}
+function scopeChoices(initial=false){const groups=serverGroups(board).filter(g=>g.enabled),keys=groups.map(g=>g.key);
+ if(initial||scope!==null&&!keys.includes(scope))scope=groups[0]?.key??null;
+ const opts=[...groups.map(g=>[g.key,serverLabel(g.key)]),...(board.resourceOwner===null||!groups.length?[[null,'서버 미지정 · 기존 기록']]:[])];
+ if(scope===null&&!opts.some(x=>x[0]===null))scope=groups[0]?.key??null;
+ $('cp-server').innerHTML=opts.map(([key,label])=>'<option value="'+h(JSON.stringify(key))+'" '+(key===scope?'selected':'')+'>'+h(label)+'</option>').join('');
+ $('cp-server-note').textContent=scope===null?'기존 서버 미지정 기록입니다. 다른 서버 보유량이나 전투력과 합산하지 않습니다.':'선택한 서버의 보유량·동료 목표·캐릭터 효과만 계산합니다.';
+}
+readBoard();scopeChoices(true);s=loadCompanionFor(localStorage,board,scope);
 const input=(name,label,v,step='any',max='')=>'<label>'+h(label)+'<input type="number" name="'+name+'" step="'+step+'" min="0" '+(max?'max="'+max+'"':'')+' value="'+h(v)+'"></label>';
 const check=(name,label,v)=>'<label><input type="checkbox" name="'+name+'" '+(v?'checked':'')+'>'+h(label)+'</label>';
 const vector=c=>c?'성장 '+fmt(c.growth)+'개 · 각성 '+fmt(c.awakening)+'개':'비용 미확인';
 const feas=f=>!f?'미확인':f.feasible?'현재 보유량 충족':'부족 '+vector(f.missing);
 function notify(t){$('cp-toast').textContent=t;$('cp-toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('cp-toast').hidden=true,3000)}
-function save(){try{saveCompanion(localStorage,s);s=loadCompanion(localStorage);render();notify('저장했습니다. 게임 재화는 변경하지 않았습니다.')}catch{notify('저장 실패')}}
+function save(){try{saveCompanionFor(localStorage,board,scope,s);s=loadCompanionFor(localStorage,board,scope);render();notify('저장했습니다. 게임 재화는 변경하지 않았습니다.')}catch{notify('저장 실패')}}
 function rosterText(impact){return impact.known?'합계 '+(impact.complete?'':'(확인된 '+impact.known+'/'+impact.rows.length+'명만) ')+'+'+fmt(impact.total)+' P':'캐릭터 P 변화 미확인'}
 function render(){
  for(const d of $('cp-plans').querySelectorAll('[data-plan-edit]')){if(d.open)openPlans.add(d.dataset.planEdit);else openPlans.delete(d.dataset.planEdit)}
- readBoard();const chars=board.characters.filter(c=>!c.archived),e=evaluateCompanion(s,chars);
+ const chars=scope===null?[]:serverCharacters(board,scope),e=evaluateCompanion(s,chars);
  renderSelection($('cp-selection-input'),$('cp-selection-output'),s.selection,v=>{s.selection=v;save()},notify);
  $('companion-stock').innerHTML=stockMarkup(s,true);
  $('companion-stock').querySelector('form').onsubmit=ev=>{ev.preventDefault();applyStock(s,new FormData(ev.target),true);save()};
@@ -28,5 +36,6 @@ function render(){
 }
 $('cp-add').onclick=()=>{if(s.plans.length>=40)return notify('최대 40개 목표');const p=newPlan(crypto.randomUUID?.()||Math.random().toString(36).slice(2));s.plans.push(p);openPlans.add(p.id);save()};
 $('cp-plans').onclick=e=>{const b=e.target.closest('[data-delete]');if(b){s.plans=s.plans.filter(x=>x.id!==b.dataset.delete);save()}};
-window.addEventListener('storage',e=>{if(e.key===KEY||e.key===COMPANION_KEY){s=loadCompanion(localStorage);render()}});
+$('cp-server').onchange=e=>{scope=JSON.parse(e.target.value);openPlans.clear();readBoard();scopeChoices();s=loadCompanionFor(localStorage,board,scope);render()};
+window.addEventListener('storage',e=>{if(e.key===KEY||e.key===COMPANION_KEY){readBoard();scopeChoices();s=loadCompanionFor(localStorage,board,scope);render()}});
 render()

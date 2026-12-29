@@ -11,16 +11,32 @@ const level=v=>{const n=whole(v);return n>=1&&n<=150?n:null};
 const grade=v=>['heroic','legendary','other'].includes(v)?v:'other';
 export function newPlan(id){return {id,name:'',grade:'other',current:null,target:null,confirmed:false,apConfirmed:false,apOld:null,apNew:null,selected:false,combatRole:'unknown',combatNote:'',exploreNote:''}}
 export function freshCompanion(){return {version:1,stock:{growth:0,awakening:0},forecast:{enabled:false,growth:0,awakening:0,source:''},plans:[],operands:{},goals:{},note:'',expedition:{stage:null,target:null,note:''},selection:freshSelection()}}
-export function normalizeCompanion(raw){
+export function normalizeCompanion(raw,includeScopes=true){
  const s=freshCompanion();if(raw?.version!==1)return s;
  for(const k of ['growth','awakening']){s.stock[k]=whole(raw.stock?.[k])??0;s.forecast[k]=whole(raw.forecast?.[k])??0}
  s.forecast.enabled=raw.forecast?.enabled===true;s.forecast.source=txt(raw.forecast?.source);s.note=txt(raw.note);
  const seen=new Set();s.plans=(Array.isArray(raw.plans)?raw.plans:[]).slice(0,40).filter(p=>p&&txt(p.id)&&!seen.has(p.id)&&seen.add(p.id)).map(p=>({id:txt(p.id),name:txt(p.name),grade:grade(p.grade),current:level(p.current),target:level(p.target),confirmed:p.confirmed===true,apConfirmed:p.apConfirmed===true,apOld:amount(p.apOld),apNew:amount(p.apNew),selected:p.selected===true,combatRole:['dealer','support','none'].includes(p.combatRole)?p.combatRole:'unknown',combatNote:txt(p.combatNote),exploreNote:txt(p.exploreNote)}));
  if(raw.operands&&typeof raw.operands==='object')for(const [id,x] of Object.entries(raw.operands).slice(0,100))if(txt(id)&&x&&typeof x==='object')Object.defineProperty(s.operands,txt(id),{value:{p:amount(x.p),orb:amount(x.orb),baseRate:amount(x.baseRate),confirmed:x.confirmed===true},enumerable:true,writable:true,configurable:true});
- for(const [k] of GOALS)s.goals[k]=raw.goals?.[k]===true;s.expedition={stage:whole(raw.expedition?.stage),target:whole(raw.expedition?.target),note:txt(raw.expedition?.note)};s.selection=normalizeSelection(raw.selection);return s
+ for(const [k] of GOALS)s.goals[k]=raw.goals?.[k]===true;s.expedition={stage:whole(raw.expedition?.stage),target:whole(raw.expedition?.target),note:txt(raw.expedition?.note)};s.selection=normalizeSelection(raw.selection);
+ if(includeScopes){if(Object.hasOwn(raw,'legacyServer'))s.legacyServer=typeof raw.legacyServer==='string'?raw.legacyServer.trim().normalize('NFC').slice(0,300):null;
+  const seen=new Set();s.serverScopes=(Array.isArray(raw.serverScopes)?raw.serverScopes:[]).slice(0,100).filter(x=>x&&typeof x.server==='string'&&x.data?.version===1).map(x=>({server:x.server.trim().normalize('NFC').slice(0,300),data:normalizeCompanion(x.data,false)})).filter(x=>!seen.has(x.server)&&seen.add(x.server));
+ }return s
 }
 export function loadCompanion(storage){try{return normalizeCompanion(JSON.parse(storage.getItem(COMPANION_KEY)||'null'))}catch{return freshCompanion()}}
 export function saveCompanion(storage,s){storage.setItem(COMPANION_KEY,JSON.stringify(normalizeCompanion(s)))}
+// Prior unscoped records remain intact. A known single-server owner can continue using the legacy fields.
+const ownerFor=(all,board)=>Object.hasOwn(all,'legacyServer')?all.legacyServer:board?.resourceOwner??null;
+export function loadCompanionFor(storage,board,key){
+ const all=loadCompanion(storage),owner=ownerFor(all,board);if(key===null||key===owner)return normalizeCompanion(all,false);
+ return normalizeCompanion(all.serverScopes?.find(x=>x.server===key)?.data,false)
+}
+export function saveCompanionFor(storage,board,key,data){
+ let all=loadCompanion(storage),owner=ownerFor(all,board);const next=normalizeCompanion(data,false);
+ if(key===null||key===owner){all={...all,...next}}
+ else{all.serverScopes=[...(all.serverScopes||[]).filter(x=>x.server!==key),{server:key,data:next}]}
+ if(owner!==null||board?.resourcesAmbiguous)all.legacyServer=owner;
+ saveCompanion(storage,all)
+}
 export function milestoneCost(p){
  const a=MILESTONES.indexOf(p.current),b=MILESTONES.indexOf(p.target);
  if(!['heroic','legendary'].includes(p.grade)||!p.confirmed||a<0||b<a)return null;

@@ -10,8 +10,10 @@ const gradeLabel={rare:'희귀',heroic:'영웅',legendary:'전설',relic:'유물
 const defaultCompass=()=>({scope:'character',settlementDate:'',q:null,lastQ:null,xp:0,blessing:false,eligible:true,gearAverage:null,accessoryAverage:null,offers:[],serial:0});
 const defaultLedger=()=>({q:null,selectedCount:0,dispatchCount:0,unitCost:null,tickets:0,receivedGold:0,plannedGold:0,conditionalGold:0});
 const STORE='loa-reward-comparison-v1';let saved={};try{const s=JSON.parse(localStorage.getItem(STORE)||'{}');if(s&&typeof s==='object'&&!Array.isArray(s))saved=s}catch{}
-let snapshot=null,record=null,active=null;
-function store(){try{if(record.compass.scope==='roster')saved.__rosterCompass=record.compass;else record.charCompass=record.compass;saved[active]=record;localStorage.setItem(STORE,JSON.stringify(saved));}catch{}}
+let snapshot=null,record=null,active=null,activeRoster=null;
+const rosterStorageKey=()=>activeRoster===null?'__rosterCompass:manual:'+active:'__rosterCompass:'+JSON.stringify(activeRoster);
+const readRosterCompass=()=>saved[rosterStorageKey()]??(activeRoster===snapshot.legacyRosterKey&&snapshot.legacyRosterKey!=null?saved.__rosterCompass:undefined);
+function store(){try{if(record.compass.scope==='roster')saved[rosterStorageKey()]=record.compass;else record.charCompass=record.compass;saved[active]=record;localStorage.setItem(STORE,JSON.stringify(saved));}catch{}}
 function message(id,text){$(id).textContent=text}
 function selectOptions(items,labels){return items.map(x=>'<option value="'+h(x)+'">'+h(labels[x]??x)+'</option>').join('')}
 function renderCompassInputs(){
@@ -131,11 +133,11 @@ function gemForecast(){
  const current=frontierGemForecast([f]);
  const ids=snapshot.characterIds||[active];
  const result=frontierGemForecast(ids.map(id=>id===active?f:saved[id]?.frontierStage??null));
- $('wk-gems').innerHTML='<div class="result-stats"><span>선택 캐릭터 '+fmt(current.unknown?null:current.units)+'개</span><span>원정대 확인된 단계 합계 '+fmt(result.units)+'개</span><span>미입력 '+fmt(result.unknown)+'캐릭터</span></div><p>1레벨 광휘 보석 기준 · 가디언 프론티어에서 해당 주 최고 완료 단계 한 종, 점검 우편 수령 예정. 황금 나침반/월드 보스/기타 확률 보상은 여기에 미포함. 거래 가능 여부를 실제 수령 시 확인하고 재고에 반영하세요.</p>';
+ $('wk-gems').innerHTML='<div class="result-stats"><span>선택 캐릭터 '+fmt(current.unknown?null:current.units)+'개</span><span>같은 서버 확인된 단계 합계 '+fmt(result.units)+'개</span><span>미입력 '+fmt(result.unknown)+'캐릭터</span></div><p>1레벨 광휘 보석 기준 · 가디언 프론티어에서 해당 주 최고 완료 단계 한 종, 점검 우편 수령 예정. 황금 나침반/월드 보스/기타 확률 보상은 여기에 미포함. 거래 가능 여부를 실제 수령 시 확인하고 재고에 반영하세요.</p>';
 }
 function setup(){
  $('wk-gem-calc').onclick=gemForecast;
- $('cm-scope').onchange=()=>{const old=record.compass.scope,newScope=$('cm-scope').value;if(old===newScope)return;readCompass();if(old==='character')record.charCompass=record.compass;else saved.__rosterCompass=record.compass;record.compass={...defaultCompass(),...(newScope==='character'?record.charCompass:saved.__rosterCompass),scope:newScope};store();renderCompassInputs()};
+ $('cm-scope').onchange=()=>{const old=record.compass.scope,newScope=$('cm-scope').value;if(old===newScope)return;readCompass();if(old==='character')record.charCompass=record.compass;else saved[rosterStorageKey()]=record.compass;record.compass={...defaultCompass(),...(newScope==='character'?record.charCompass:readRosterCompass()),scope:newScope};store();renderCompassInputs()};
   $('cm-date').onchange=()=>{const old=record.compass.settlementDate||'',newDate=$('cm-date').value;if(record.compass.offers.length&&old&&newDate!==old){if(!confirm('정산 일자를 변경하면 현재 선택지 목록을 비웁니다. 진행할까요?')){$('cm-date').value=old;return;}record.compass.offers=[];}readCompass();store();showOffers()};
  for(const id of ['cm-grade','cm-last-q','cm-xp','cm-blessing','cm-eligible','cm-gear','cm-acc'])$(id).onchange=()=>{readCompass();store();showOffers()};
  $('cm-add').onclick=()=>{try{
@@ -165,9 +167,9 @@ function showCurrentCuts(s){
 }
 export function updateRewardUI(s){
  snapshot=s;showCurrentCuts(s);
- if(active!==s.current||!record){
-  active=s.current;
-  const found=saved[active]||{};record={...found,compass:{...defaultCompass(),...(found.compass?.scope==='roster'?saved.__rosterCompass:found.compass||{})},ledger:{...defaultLedger(),...(found.ledger||{})}};
+ if(active!==s.current||activeRoster!==(s.rosterKey??null)||!record){
+  active=s.current;activeRoster=s.rosterKey??null;
+  const found=saved[active]||{};record={...found,compass:{...defaultCompass(),...(found.compass?.scope==='roster'?{...readRosterCompass(),scope:'roster'}:found.compass||{})},ledger:{...defaultLedger(),...(found.ledger||{})}};
   if(!Array.isArray(record.compass.offers))record.compass.offers=[];
   renderCompassInputs();renderLedger();$('wk-frontier').value=record.frontierStage??'';message('wk-gems','최고 완료 단계를 입력하세요.');for(const p of ['hell','naraka'])message(p+'-result','');
  }else {

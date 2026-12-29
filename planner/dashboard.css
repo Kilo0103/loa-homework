@@ -97,3 +97,14 @@
 .dashboard-page .metric strong{letter-spacing:-.5px}
 
 @media(max-width:680px){.dashboard-page .nav a,.dashboard-page .nav button{padding:9px 3px;flex:1;justify-content:center}}
+
+/* Each server is one independent expedition; disabled groups keep an accessible toggle. */
+.dashboard-page #cards{display:flex;flex-direction:column;gap:12px}
+.server-group{min-width:0;border-top:1px solid var(--border);padding-top:6px}
+.server-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 6px;min-width:0}
+.server-heading h3{font-size:15px;margin:0;color:var(--ink);overflow-wrap:anywhere}.server-heading small{font-size:12px;color:var(--muted)}
+.server-toggle{font-size:12px;min-width:64px;min-height:44px;white-space:nowrap}.server-toggle[aria-pressed=true]{border-color:var(--accent);color:var(--accent);font-weight:700}
+.server-disabled .server-heading{margin:0}.server-disabled h3{color:var(--muted)}
+.server-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,245px),1fr));gap:9px;min-width:0}
+.dashboard-workspace.is-open .server-cards{grid-template-columns:1fr;gap:7px}
+@media(max-width:680px){.server-cards{grid-template-columns:1fr;gap:7px}}

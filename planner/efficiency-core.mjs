@@ -1,4 +1,4 @@
-import {goldPlanConflict} from './state.mjs';
+import {goldPlanConflict,serverEnabled,designatedCount} from './state.mjs';
 // Independent, browser-side, verified formulas. No fixture character deltas applied to users.
 export const SOURCE='https://lostark.game.onstove.com/News/Notice/Views/13623';
 export const PHASE_SOURCE='https://lostark.game.onstove.com/Probability/%EB%A7%88%EB%A0%A5%20%EC%A3%BC%EC%9E%85';
@@ -117,8 +117,8 @@ export function solve(base,prefs,actions,{mode='max',target=null,maxDepth=8,maxS
 }
 export function projectedRoutes(dashboard,id){
  const c=dashboard.characters.find(x=>x.id===id);
- if(!c||c.archived||c.level<1700||!c.story)return {fixed:0,unknown:0,materials:[],eligible:false};
- let fixed=0,unknown=0,materials=[],chestCost=0;const designated=dashboard.characters.filter(x=>!x.archived&&x.gold).length;
+ if(!c||c.archived||!serverEnabled(dashboard,c)||c.level<1700||!c.story)return {fixed:0,unknown:0,materials:[],eligible:false};
+ let fixed=0,unknown=0,materials=[],chestCost=0;const designated=designatedCount(dashboard,c);
  let trade=0;
  for(const t of c.weekly.filter(t=>t.active&&t.done<t.target&&t.kind==='raid'&&t.gold)){
   // Conflicting payout selections remain in the planner, but cannot be counted as assured income.
