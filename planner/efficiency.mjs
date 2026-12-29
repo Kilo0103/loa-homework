@@ -1,3 +1,4 @@
+import {updateRewardUI} from './reward-ui.mjs';
 import {KEY,fresh,normalize} from './state.mjs';
 import {MATERIALS,emptyInventory,qty,nextQ,buildCandidate,singleAnalysis,solve,projectedRoutes} from './efficiency-core.mjs';
 const $=id=>document.getElementById(id),h=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x])),fmt=v=>v==null?'미확인':Number(v).toLocaleString('ko-KR',{maximumFractionDigits:2}),num=id=>qty($(id).value),checked=id=>$(id).checked;
@@ -70,7 +71,9 @@ function render(){
  renderRewards()
 }
 function renderRewards(){
+ updateRewardUI({current,characterIds:board.characters.length?board.characters.map(c=>c.id):[current],base:rec.base,settings:rec.settings,prefs:prefs(),actions:rec.actions});
  const c=board.characters.find(x=>x.id===current);
+ const projected=projectedRoutes(board,current);$('weekly-summary').textContent=!projected.eligible?'숙제판 캐릭터 또는 콘텐츠 개방 조건을 먼저 확인하세요.': '미완료 주간 경로 예상: 귀속 '+fmt(projected.fixed)+' G · 유통 '+fmt(projected.trade||0)+' G · 더보기 '+fmt(projected.chestCost||0)+' G · 미확인 '+fmt(projected.unknown||0)+'건. 실제 수령 전 예상치.';
  for(const key of ['daily','weekly']){$(key+'-rows').innerHTML=c?.[key]?.length?'<div class="result-list">'+c[key].filter(x=>x.active).map(t=>'<article class="result-row"><h3>'+h(t.name)+'</h3><small>완료 '+t.done+'/'+t.target+' · 귀속 '+fmt(t.reward?.boundGold)+'G · 유통 '+fmt(t.reward?.circulatingGold)+'G · 더보기 '+fmt(t.reward?.chestCost)+'G</small></article>').join('')+'</div>':'<div class="notice">숙제 현황에서 캐릭터별 실제 콘텐츠를 먼저 선택하세요.</div>'}
  const q=nextQ(rec.base.q),highest=Math.max(-1,...board.characters.filter(x=>typeof x.rewardPower==='number').map(x=>x.rewardPower),rec.base.q??-1),hq=nextQ(highest>=0?highest:null),reward=[15000,16500,19500,24000,31500,36000,40500,45000,52500];
  $('compass-info').innerHTML='<div class="result-row"><h3>현재 캐릭터</h3><p>'+h(q.known?q.tier+'단계 · 다음 Q '+(q.next??'최고'):'보상 전투력 미확인')+'</p>'+(q.known?'<p>귀속 골드 보상이 제시될 경우 일반 '+fmt(reward[q.tier-1])+' / 스페셜 '+fmt(2*reward[q.tier-1])+' G (선택한 경우만)</p>':'')+'<h3>입력된 캐릭터 중 원정대 최고</h3><p>'+h(hq.known?fmt(highest)+' Q · '+hq.tier+'단계':'미확인')+' · 다른 캐릭터 미입력 시 실제 최고 미확정</p></div>';
