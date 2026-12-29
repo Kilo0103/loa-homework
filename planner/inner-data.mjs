@@ -23,6 +23,7 @@ export const GROUPS=[
  {id:'tome',title:'2부 모험의 서 · 7종',description:'5개 달성 분류 + 2개 열람용 기록'},
  {id:'legacy',title:'1부 수집형 포인트 · 8종',description:'추가 포인트 없음, 미수집 및 보상 교환 가능'},
  {id:'extra',title:'생활·항해·편의·시즌',description:'전투력에 직접 합산하지 않는 분야'},
+ {id:'basic',title:'기본 완료',description:'일반 육성 과정으로 기본 완료 처리; 직접 수정할 수 있으며 주요 진행도 제외'},
  {id:'obsolete',title:'삭제·이전된 구 내실',description:'활성 우선순위와 진행도 계산에서 제외'}
 ];
 export const EFFECTS={access:'시스템 해금',combat:'전투 성장',skill:'스킬 운용',support:'동료/성장 지원',economy:'재료·수급',convenience:'편의',collection:'수집·외형',season:'시즌 보상',unknown:'개별 효과 미확인',removed:'삭제·이전'};
@@ -78,7 +79,7 @@ export const ENTRIES=[
  row('peyito','extra','페이토 멤버스 · 토이피아','season',5,'이벤트와 미니게임 참여로 멤버십 등급·별사탕·주화 보상. 전투력에 직접 반영하지 않음.','울림이 걷힌 뒤 → 페스티아, 설레는 시작!','페이토 멤버스',['patch'],[task('unlock','페스티아, 설레는 시작! 완료'),task('season','이번 시즌 멤버십 목표 확인')],[],null,'단계','페이토 시즌1 2027-03-24 점검 전.'),
 
  row('rapport','extra','1부 호감도','collection',3,'원정대 노래 5회·감정표현 5회·선물 99회/일. 성향·능력치 물약 및 퀘스트 연계 가능하지만 현재 NPC 보상 확인 필요. 동료 평판과 별개.','네리아의 이야기','호감도 UI',['patch'],[task('check','필요 NPC와 현재 보상 확인')]),
- row('combat-level','power','전투 레벨','combat',1,'전투 레벨에 따른 스킬/능력 성장. 2부 61~70 필요 경험치 감소, 대륙 퀘스트 경험치 조정.','스토리 및 캐릭터 성장','캐릭터 정보',['patch'],[],[],70,'레벨'),
+ row('combat-level','basic','전투 레벨 · 경험치','combat',null,'전투 레벨에 따른 스킬/능력 성장. 2부 61~70 필요 경험치 감소, 대륙 퀘스트 경험치 조정.','스토리 및 캐릭터 성장','캐릭터 정보',['patch'],[],[],70,'레벨'),
  row('permanent-stats','power','영구 능력치·성향 물약','combat',2,'영구 스탯과 성향. 구 가디언 보상 물약은 퀘스트 완료 보상으로 이전; 이미 완료한 경우 자동 적용. 정확한 P/Q 환산 미확인.','현재 퀘스트·내실 보상','아이템 사전 / 현재 퀘스트',['patch'],[task('inspect','능력치·성향 물약 누락 확인'),task('guardian','이관된 퀘스트 보상 확인')]),
  row('ark-passive','power','아크 패시브','combat',1,'캐릭터별 전투 스타일, 레벨별 깨달음 노드. 진화/도약/카르마는 삭제. 기량 100 기준 적 피해 +2.86%, 아군 공격력 강화 +2.51%.','전투 레벨 50','성장 관리',['patch'],[task('style','전투 스타일 설정'),task('nodes','현재 레벨의 깨달음 노드 확인')]),
  row('engraving','power','원정대 각인 수집','combat',1,'원정대 각인서 보유와 캐릭터별 슬롯 강화는 분리. 각인 보유는 보상 전투력 반영 요소. 실제 소모·P 변화는 성장 효율표에서 계산.','각인 개방','성장 관리',['patch'],[task('owned','유물/고대 등 현재 보유 각인 확인'),task('slot','캐릭터 슬롯 성장 확인')]),
