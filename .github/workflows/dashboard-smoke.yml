@@ -25,6 +25,8 @@ jobs:
         run: |
           for test in planner/*.test.mjs; do node "$test" || exit; done
           export CHROMIUM_PATH="$(node -e 'console.log(require("playwright").chromium.executablePath())')"
+          node planner/theme.test.cjs
+          node planner/theme.browser-test.cjs
           node planner/browser-test.cjs
           node planner/roster.browser-test.cjs
           node planner/lookup-api.browser-test.cjs
