@@ -1,0 +1,58 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101820"><title>LOA · 스펙업 효율</title><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./efficiency.css"></head>
+<body><header class="header"><div class="wrap head"><div><a class="brand" href="../">LOA<span> / </span>원정대</a><p>스펙업 계산 · 2부</p></div><a class="header-link" href="./">숙제 현황</a></div></header>
+<main class="wrap"><nav class="nav" aria-label="기능"><a href="./">숙제 현황</a><a href="efficiency.html" aria-current="page">성장 효율</a></nav>
+<div class="title"><div><div class="eyebrow">GROWTH PLANNER</div><h1>스펙업 효율</h1><p>현재 전투력과 보유 재화를 기준으로 실제 소모량을 비교하세요.</p></div></div>
+<section class="card compact" aria-label="캐릭터 정보">
+ <div class="rowline"><h2>캐릭터 조회</h2><a href="https://loawa.com/rank/combatpower" target="_blank" rel="noreferrer">전투력 순위 ↗</a></div>
+ <div class="fields"><label>숙제판 캐릭터<select id="character"></select></label><label>닉네임<input id="name" maxlength="80" placeholder="캐릭터명"></label>
+ <label>직업<input id="job" maxlength="80"></label><label>아이템 레벨<input id="level" type="number" step=".01" min="0"></label>
+ <label>현재 전투력 P<input id="p" type="number" step=".01" min="0" placeholder="직접 입력 또는 조회"></label><label>현재 보상 전투력 Q (수동)<input id="q" type="number" step=".01" min="0" placeholder="게임 전투력 툴팁"></label></div>
+ <div class="form-actions"><button id="save-profile" class="primary">입력 상태 저장</button><button id="from-dashboard">숙제판 스탯 가져오기</button></div>
+ <details><summary>공식 API로 캐릭터 조회 (개인 키, 선택)</summary><p>로스트아크 Open API 개인 키가 필요합니다. 키는 이 페이지의 입력란·요청 메모리에서만 사용하고 저장·로그·URL에 남기지 않습니다. 보상 전투력 Q는 API 응답에서 확인되지 않아 수동 입력합니다.</p><div class="api-row"><input id="api-key" type="password" autocomplete="off" placeholder="개인 API 키" aria-label="개인 API 키"><button id="lookup">캐릭터 조회</button></div><div id="lookup-status" role="status"></div><p id="lookup-info" class="task-meta"></p><a href="https://developer-lostark.game.onstove.com/" target="_blank" rel="noreferrer">공식 API 키 발급 안내</a></details>
+ <div id="q-status" class="notice"></div>
+</section>
+<nav class="subnav" aria-label="성장 효율 하위 기능"><button data-tab="growth" aria-current="page">성장 · 시뮬레이터</button><button data-tab="daily">일일</button><button data-tab="weekly">주간 · 더보기</button><button data-tab="compass">황금 나침반</button><button data-tab="hell">지옥</button><button data-tab="naraka">나락</button></nav>
+<div id="growth" data-panel="growth">
+ <div class="eff-grid">
+  <section class="card compact"><h2>목표 · 보유 자산</h2><div class="fields">
+  <label>성장 목표<select id="target-mode"><option value="max">최대 (검증된 후보 범위)</option><option value="p">목표 전투력 P</option><option value="q">다음 보상 전투력 Q</option></select></label>
+  <label id="target-field" hidden>목표 전투력<input id="target" type="number" step=".01" min="0"></label>
+  <label>유통 골드 사용 한도<input id="trade" type="number" step="1" min="0" placeholder="미입력 = 제한 없이 계산"></label><label>선택 캐릭터 귀속 골드<input id="bound" type="number" step="1" min="0" placeholder="미입력 = 유통 기준"></label></div>
+  <p class="task-meta">빈칸과 실제 0은 다릅니다. 귀속 입력 시 게임 결제 순서에 따라 귀속 우선 적용합니다.</p>
+  <details><summary>고급 설정 · 수동 재료 및 수급</summary>
+   <div class="checks"><label><input id="topup-on" type="checkbox">귀속 부족 시 유통 보충</label><label><input id="reserve-on" type="checkbox">즉시 파견 예비비 확보</label><label><input id="weekly-on" type="checkbox">주간 고정 수입 전망</label><label><input id="forecast-material-on" type="checkbox">미래 재료·보석 전망 표시</label></div>
+   <div class="fields"><label>유통 보충 한도<input id="topup-cap" type="number" min="0" step="1"></label><label>즉시 파견용 귀속 예비비<input id="reserve" type="number" min="0" step="1"></label><label>즉시 완료권 보유<input id="tickets" type="number" min="0" step="1"></label><label>예정 즉시 파견 수<input id="instant-count" type="number" min="0" step="1"></label><label>파견 1회 귀속 비용<input id="instant-cost" type="number" min="0" step="1" placeholder="실제 비용"></label><label>추가 수동 주간 귀속 수입<input id="manual-income" type="number" min="0" step="1"></label></div>
+   <p class="task-meta">현재 예산과 주간 예정 수입은 분리됩니다. 즉시 완료권 먼저, 귀속 예비비를 침범하는 성장 제외. 파견 비용은 인게임 기준으로 직접 입력.</p>
+   <div class="form-actions"><button id="import-assets">숙제판의 공용 재료 값 가져오기</button></div><div class="fields" id="holdings"></div></details>
+  <button class="primary" id="save-settings">계산 설정 저장</button><div id="forecast" class="notice" hidden></div>
+  </section>
+  <section class="card compact"><h2>성장 후보 입력</h2><p>자기 캐릭터의 변화를 직접 입력하거나 검증된 상대식을 이용하세요. 미확인 계수와 비용은 순위에 포함하지 않습니다.</p>
+  <form id="candidate"><div class="fields"><label>행동 종류<select name="kind" id="kind"><option value="manual">직접 변화량</option><option value="engraving">각인 슬롯 +1 (상대식)</option><option value="phase">마력 위상 +1 (확률식)</option><option value="polish">장비 연마 (직접 전투력)</option></select></label>
+  <label>행동 이름<input name="name" required maxlength="100" placeholder="예: 투구 연마 0→1"></label>
+  <label>현재 대비 전투력 증가량<input name="deltaP" type="number" step=".01" placeholder="직접 확인한 값"></label>
+  <label>보상 전투력 증가량 (검증된 경우만)<input name="deltaQ" type="number" step=".01" min="0" placeholder="미확정이면 빈칸"></label>
+  <label>보주 가산점 O (각인 상대식)<input id="orb" type="number" step=".000001" min="0" placeholder="모르면 빈칸"></label>
+  <label>현재 각인 효과 계수 (예: 1.18)<input name="engFactor" type="number" step=".0001" min=".0001" placeholder="개별 효과 인자"></label>
+  <label>현재 위상 단계<input name="phaseStage" type="number" step="1" min="0" max="10" placeholder="0~10"></label><label>현재 위상 XP<input name="phaseXP" type="number" value="0" min="0" step="1"></label>
+  <label>직접 소모 골드 (위상은 1회)<input name="direct" type="number" min="0" value="0" step="1"></label>
+  <label>시장 구매 골드 (재료 제외)<input name="market" type="number" min="0" value="0" step="1"></label>
+  <label>직접 골드 지급 유형<select name="eligible"><option value="unknown">확인 필요</option><option value="bound">귀속 적격 · 귀속 우선</option><option value="trade">유통 전용</option></select></label>
+  <label>각인 비법서 소모<input name="books" type="number" min="0" value="0" step="1"></label>
+  <label>실링 소모<input name="silver" type="number" min="0" value="0" step="1"></label>
+  <label>소모 재료<select id="material" name="material"></select></label><label>필요 수량 (위상은 1회)<input name="amount" type="number" min="0" value="0" step="1"></label>
+  <label>재료 개당 유통가<input name="unitPrice" type="number" min="0" step=".01" placeholder="미확인 = 빈칸"></label>
+  <label>중복·독립 효과 식별자<input name="group" maxlength="60" placeholder="예: 각인-원한 슬롯"></label>
+  <label>수치 출처 / 메모<input name="basis" maxlength="130" placeholder="인게임, 확인 날짜"></label></div>
+  <div class="checks"><label><input type="checkbox" name="required">구매 대체 불가 재료</label><label><input type="checkbox" name="combine">독립 곱셈 인자 확인 (직접 값)</label><label><input type="checkbox" name="locked">잠금</label><label><input type="checkbox" name="costConfirmed">입력한 비용 확인</label></div>
+  <div class="form-actions"><button type="submit" class="primary" id="add-action">후보 추가</button><button type="button" id="polish-example">희귀 투구 비용 입력</button><button type="button" id="phase-example">위상 0→1 비용 입력</button></div>
+  <p class="task-meta">예시는 확인된 재료·비용만 채웁니다. 해당 캐릭터의 전투력 증가량과 결제 조건을 확인해 입력하세요. 0은 실제 무료일 때만 입력하십시오.</p></form></section>
+ </div><section class="card compact"><div class="rowline"><h2>성장 효율표</h2><label>정렬 <select id="sort"><option value="power">전투력 증가</option><option value="trade">유통 골드 소모</option><option value="bound">귀속 골드 소모</option></select></label></div><div id="action-results"></div></section>
+ <section class="card compact"><h2>목표 성장 경로</h2><p class="task-meta">후보군 내 결정적·서로 독립적으로 확인된 행동만 조합합니다. 최저가/최대 전투력은 입력 후보 및 탐색 범위 내이며 전체 게임에 대한 보장이 아닙니다.</p><div id="routes"></div></section>
+</div>
+<section id="daily" data-panel="daily" class="card compact" hidden><h2>일일 의뢰 보상</h2><p>실제로 숙제판에 지정한 일일 의뢰를 표시합니다. 각 보상 후보를 직접 비교하는 엔진은 아직 연결되지 않았습니다.</p><div id="daily-rows"></div></section>
+<section id="weekly" data-panel="weekly" class="card compact" hidden><h2>주간 레이드 · 더보기</h2><p>현재 저장된 실제 경로와 입력 보상입니다. 더보기 구매 여부의 성장 최적화는 준비 중입니다.</p><div id="weekly-rows"></div></section>
+<section id="compass" data-panel="compass" class="card compact" hidden><h2>황금 나침반</h2><div id="compass-info"></div><p>공식: 매주 수요일 06:00 KST, 장비/장신구는 지난주 양쪽 8부위 최고 평균 레벨, 그 외 보상은 지난주 마지막 장착 기준 Q. 원정대 보상은 최고 캐릭터 단계.</p><p><a href="https://lostark.game.onstove.com/Probability/%ED%99%A9%EA%B8%88%20%EB%82%98%EC%B9%A8%EB%B0%98" target="_blank" rel="noreferrer">공식 보상표 ↗</a> · 보상 실제 후보 선택 알고리즘은 준비 중입니다.</p></section>
+<section id="hell" data-panel="hell" class="card compact" hidden><h2>지옥</h2><p>실제 보상 선택지·가격·귀속 내역을 검증한 뒤 연결할 예정입니다. 현재 보상 추천은 제공하지 않습니다.</p></section>
+<section id="naraka" data-panel="naraka" class="card compact" hidden><h2>나락</h2><p>실제 보상 후보와 가격을 검증한 뒤 연결할 예정입니다. 현재 보상 추천은 제공하지 않습니다.</p></section>
+<footer><p>이 브라우저에만 입력 저장 · 원본 숙제판과 별개 계산 데이터 · <a href="https://lostark.game.onstove.com/News/Notice/Views/13623" target="_blank" rel="noreferrer">12/23 공식 업데이트</a></p></footer></main><div id="toast" class="toast" role="status" hidden></div>
+<script type="module" src="./efficiency.mjs"></script></body></html>

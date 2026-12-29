@@ -1,7 +1,7 @@
 export const KEY='loa-planner-v2';
 export const SOURCE='https://lostark.game.onstove.com/News/Notice/Views/13623';
 export const ASSETS=['귀속 골드','유통 골드','실링','즉시 완료권','생명의 파괴석','생명의 수호석','루멘테르 융화재료','보석','무기 조율석','방어구 조율석','보구 조율석','장신구 조율석','각인 비법서','에스더의 기운','위대한 바늘'];
-export const DEFAULT_PREFS={target:'maximum',circulatingCap:null,boundFirst:true,topUp:false,instantBoundOnly:true,instantReserveEnabled:false,instantReserve:0,weeklyIncomeEnabled:false,weeklyIncome:0,deadline:null};
+export const DEFAULT_PREFS={target:'maximum',circulatingCap:null,boundFirst:true,topUp:false,topUpCap:0,forecastMaterialsEnabled:false,instantBoundOnly:true,instantReserveEnabled:false,instantReserve:0,weeklyIncomeEnabled:false,weeklyIncome:0,deadline:null};
 const n=(v,d=0)=>Number.isFinite(Number(v))&&Number(v)>=0?Number(v):d;
 export const uuid=()=>globalThis.crypto?.randomUUID?.()||'c-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
 const str=(v,d='')=>typeof v==='string'?v.slice(0,300):d;
@@ -22,8 +22,8 @@ export function normalize(raw,now=Date.now()){
   const s=fresh(now);if(!raw||raw.version!==2||!Array.isArray(raw.characters))throw new Error('지원하지 않는 백업 형식');
   s.day=typeof raw.day==='string'?raw.day:s.day;s.week=typeof raw.week==='string'?raw.week:s.week;s.savedAt=str(raw.savedAt)||null;
   let gold=0;const seen=new Set();s.characters=raw.characters.slice(0,100).filter(x=>x&&typeof x==='object').map(character).map(c=>{if(seen.has(c.id))c.id=uuid();seen.add(c.id);if(c.gold&&++gold>6)c.gold=false;return c});
-  for(const k of ASSETS)s.assets[k]=n(raw.assets?.[k]);const p=raw.prefs||{};for(const k of ['topUp','instantReserveEnabled','weeklyIncomeEnabled'])s.prefs[k]=p[k]===true;
-  for(const k of ['instantReserve','weeklyIncome'])s.prefs[k]=n(p[k]);s.prefs.target=p.target==='maximum'?'maximum':str(p.target,'maximum');s.prefs.circulatingCap=p.circulatingCap==null?null:n(p.circulatingCap);s.prefs.deadline=typeof p.deadline==='string'?p.deadline:null;
+  for(const k of ASSETS)s.assets[k]=n(raw.assets?.[k]);const p=raw.prefs||{};for(const k of ['topUp','instantReserveEnabled','weeklyIncomeEnabled','forecastMaterialsEnabled'])s.prefs[k]=p[k]===true;
+  for(const k of ['instantReserve','weeklyIncome','topUpCap'])s.prefs[k]=n(p[k]);s.prefs.target=p.target==='maximum'?'maximum':str(p.target,'maximum');s.prefs.circulatingCap=p.circulatingCap==null?null:n(p.circulatingCap);s.prefs.deadline=typeof p.deadline==='string'?p.deadline:null;
   s.migration.sources=Array.isArray(raw.migration?.sources)?raw.migration.sources.filter(x=>typeof x==='string'):[];s.migration.pendingPersonal=Array.isArray(raw.migration?.pendingPersonal)?raw.migration.pendingPersonal.slice(0,100).filter(x=>x&&typeof x==='object').map(x=>({id:str(x.id),name:str(x.name),level:n(x.level),story:!!x.story,daily:Array.isArray(x.daily)?x.daily.filter(v=>v==='m'||v==='d').slice(0,5):[],raids:Array.isArray(x.raids)?x.raids.slice(0,2).map(Boolean):[],frontier:!!x.frontier})):[];rollover(s,now);return s
 }
 export function rollover(s,now=Date.now()){const p=cycles(now);let changed=false;for(const period of ['day','week'])if(s[period]!==p[period]){for(const c of s.characters)for(const t of c[period==='day'?'daily':'weekly']){t.done=0;t.direct=0}if(period==='day')s.migration.pendingPersonal.forEach(x=>x.daily=[]);else s.migration.pendingPersonal.forEach(x=>{x.raids=[];x.frontier=false});s[period]=p[period];changed=true}return changed}

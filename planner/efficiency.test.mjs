@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import {emptyInventory,buildCandidate,phaseDistribution,singleAnalysis,solve,nextQ,initial,pay,projectedRoutes} from './efficiency-core.mjs';
+let base={p:6930.94,q:null,orb:0},prefs={tradeBudget:null,boundEntered:false,bound:0,topupOn:false,topupCap:0,reserveOn:false,reserve:0,materials:{...emptyInventory(),'각인 비법서':280,'실링':200000}};
+function act(id,props,b=base){const x=buildCandidate({id,name:id,kind:'manual',group:id,direct:'0',market:'0',books:'0',silver:'0',amount:'0',eligible:'unknown',...props},b);assert(x.ok,x.reason);return x.action}
+const a=act('타대',{kind:'engraving',engFactor:'1.18',books:'140',silver:'100000'}),b=act('원한',{kind:'engraving',engFactor:'1.1875',books:'140',silver:'100000'});
+assert.equal(buildCandidate({baseP:1,baseName:'A'},base).ok,false);
+const result=solve(base,prefs,[a,b],{mode:'p',target:7000});assert.equal(result.routes.length,1);assert(Math.abs(result.routes[0].p-7019.05)<.005);assert.equal(result.routes[0].g,0);assert.equal(result.routes[0].used['각인 비법서'],280);
+assert.equal(solve(base,{...prefs,materials:{...prefs.materials,'각인 비법서':279}},[a,b],{mode:'p',target:7000}).routes.length,0);
+const cost={direct:163775,market:816386,books:0,silver:0,amount:0,eligible:'bound'};
+const x={...prefs,boundEntered:true,bound:100000,topupOn:true,topupCap:63775};
+let paid=pay(initial(base,x),cost,x);assert(paid.ok);assert.equal(paid.state.g,880161);assert.equal(paid.state.b,100000);assert.equal(paid.state.topup,63775);
+assert.equal(pay(initial(base,x),cost,{...x,topupCap:63774}).ok,false);assert.equal(pay(initial(base,{...x,bound:200000}),cost,{...x,reserveOn:true,reserve:40000}).ok,false);
+assert.equal(pay(initial(base,x),{...cost,eligible:'unknown'},x).ok,false);assert.equal(pay(initial(base,{...prefs,tradeBudget:0}),cost,{...prefs,tradeBudget:0}).ok,false);
+let low={p:1099.95,orb:0,q:1099.95};const lowp={...prefs,materials:{...emptyInventory(),'실링':1500,'미연마 희귀 투구':1,'장신구 마력핵':4}};
+const helmet=act('투구',{deltaP:'1.29',deltaQ:'1.10',material:'미연마 희귀 투구',amount:'1',required:true,silver:'1500'},low);
+const bracelet=act('팔찌',{deltaP:'2.99',direct:'1000',material:'장신구 마력핵',amount:'10',unitPrice:'253',eligible:'bound'},low);
+let sr=singleAnalysis(low,lowp,helmet);assert(sr.ok&&sr.exact);assert.equal(sr.state.g,0);assert.equal(sr.state.used['미연마 희귀 투구'],1);
+sr=singleAnalysis(low,lowp,bracelet);assert(sr.ok);assert.equal(sr.state.g,2518);
+assert.equal(singleAnalysis(low,{...lowp,materials:{...lowp.materials,'미연마 희귀 투구':0,'미연마 영웅 투구':1}},helmet).ok,false);
+assert.equal(solve(low,lowp,[helmet,bracelet],{mode:'q',target:1100}).routes.length,1);
+assert.equal(nextQ(1099.95).next,1100);assert.equal(nextQ(null).known,false);
+const dist=phaseDistribution(1,0);assert.equal(dist.max,56);assert(Math.abs(dist.expected-29.0395)<.001);assert.equal(phaseDistribution(10,0).max,190);
+const phase=act('목걸이',{kind:'phase',phaseStage:'1',phaseXP:'0',deltaP:'1.70',direct:'1000',material:'장신구 마력핵',amount:'10',unitPrice:'253',eligible:'bound'},low);
+sr=singleAnalysis(low,{...lowp,materials:emptyInventory()},phase);assert(!sr.exact&&sr.successProbability>.999999);assert(Math.abs(sr.conditionalSpend.g-3530*dist.expected)<.01);assert.equal(sr.worst.g,56*3530);
+const limited=singleAnalysis(low,{...lowp,tradeBudget:3530,materials:emptyInventory()},phase);assert(Math.abs(limited.successProbability-.027)<1e-8);assert.equal(limited.worst,null);
+assert.equal(solve(low,lowp,[phase],{mode:'max'}).maxVerifiedP,low.p);
+assert.equal(solve(low,lowp,[helmet,bracelet],{mode:'max'}).maxVerifiedP,low.p+2.99);
+console.log('PASS: engraving formula, resource state, B-first/topup/holdback, rare-specific gear, phase/expected/ceiling, Q manual and finite maximum; unknown not free');
