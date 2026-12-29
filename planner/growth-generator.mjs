@@ -33,8 +33,8 @@ const LABEL={weapon:'무기',helmet:'투구',shoulder:'견갑',chest:'상의',pa
 const GRADE={rare:'rare',희귀:'rare',epic:'heroic',heroic:'heroic',영웅:'heroic',legendary:'legendary',전설:'legendary',relic:'relic',유물:'relic',ancient:'ancient',고대:'ancient'};
 const GEAR=new Set(['weapon','helmet','shoulder','chest','pants','gloves','belt','vambrace']);
 const ACCESSORY=new Set(['necklace','earring','ring','bracelet','sigil','relic']);
-const ENG_SLOT_COST=[[100,50000],[140,100000],[180,200000],[240,500000]];
-const ENG_OBS=new Set(['원한','타격의 대가','저주받은 인형','슈퍼 차지']);
+const ENG_SLOT_COST=[[100,50000],[140,100000],[180,200000],[240,500000],[300,1000000],[360,2000000],[450,5000000]];
+const ENG_OBS=new Set(['원한','타격의 대가','저주받은 인형','슈퍼 차지','폭발물 전문가']);
 const roleOf=v=>v==='dealer'||v==='support'?v:null;
 function indexed(rows,kind,get){
  const counts=new Map();
@@ -204,7 +204,7 @@ export function generateGrowth(snapshot,supplement={}){
     factor=engravingFactor(books,slot);r.factorScope='유물의 관측 계수 모형; 미검증 조합은 인게임 비교 권장'
   }
   if(factor===null)r.missing.push('현재 각인 전투력 효과 인자');else{r.oldFactor=factor;pFor(r,base,(factor+.0075)/factor)}
-  // Relic slot 0→4 observed, marginal bound books/silver only. 4→7 not verified.
+  // Relic slot 0→7 observed, marginal nontradeable books/silver only.
   if(e.grade==='relic'&&slot!==null&&ENG_SLOT_COST[slot]){const [books,silver]=ENG_SLOT_COST[slot];r.cost=costTemplate({books,silver,eligible:'trade'})}
   if(s.costConfirmed===true)r.cost=verifiedCost(s.cost)||null;
   if(r.cost){r.cost.eligible='trade';r.costSource=s.costConfirmed!==true?'12/29 공개 계산기 실측 (재료/실링)':'사용자 입력'}
@@ -258,6 +258,11 @@ export function generateGrowth(snapshot,supplement={}){
  for(const s of snapshot.skills){if(s.level===12)continue;rows.push(finish(row(s.id+':gem','gem',s.skill+' '+(s.kind==='damage'?'피해':'가속')+' 보석 '+(s.level??'미확인')+' 성장',PROVENANCE.schema,{missing:['레벨별 전투력 효과·공유 보석·시장 가격 확인']})))}
  if(snapshot.present.arkgrid)rows.push(finish(row('arkgrid:grow','arkgrid','아크 그리드 코어·젬 성장',PROVENANCE.schema,{missing:['코어/포인트·젬 구성, 효과 테이블 및 획득 비용 미확정']})));
  return {base,role,rows,ready:rows.filter(r=>r.status==='ready'),unresolved:rows.filter(r=>r.status!=='ready'),coverage:'부분 검증 모델; Q 자동 계산 없음, 전이/비용 미확정 후보를 순위에 포함하지 않음'}
+}
+// Relative preview is never passed to the absolute P/Q solver. Unknown O remains unknown.
+export function engravingRelativePreview(generated){
+ return (generated?.rows||[]).filter(r=>r.family==='engraving'&&r.deltaP===null&&r.slot!=null&&positive(r.oldFactor)!==null&&r.cost&&r.cost.direct===0&&r.cost.market===0&&r.cost.amount===0&&positive(r.ratio)!==null)
+  .map(r=>({id:r.id,title:r.title,relativePercent:(r.ratio-1)*100,books:r.cost.books,silver:r.cost.silver}))
 }
 // Adapter for currently deployed solver; deterministic known or official phase XP distribution only.
 export function asSolverRaw(row,base){

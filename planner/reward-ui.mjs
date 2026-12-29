@@ -1,4 +1,4 @@
-import {compassSlots,compassGearGrade,rewardBundle,compareActualOffers,creditOptimizerPrefs,commissionGold,forecastLedger,externalActualBundle,frontierGemForecast} from './compass-rewards.mjs';
+import {compassSlots,compassGearGrade,compassCutProgress,rewardBundle,compareActualOffers,creditOptimizerPrefs,commissionGold,forecastLedger,externalActualBundle,frontierGemForecast} from './compass-rewards.mjs';
 import {buildCandidate,solve,nextQ,qty,MATERIALS} from './efficiency-core.mjs';
 const $=id=>document.getElementById(id), h=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x])),fmt=v=>v==null?'미확인':Number(v).toLocaleString('ko-KR',{maximumFractionDigits:2});
 const label={weapon:'무기',gauntlet:'완갑',head:'투구',chest:'상의',legs:'하의',shoulder:'견갑',gloves:'장갑',belt:'허리띠',seal:'인장',relic:'성물',necklace:'목걸이',earring:'귀걸이',ring:'반지',bracelet:'팔찌',boundGold:'캐릭터 귀속 골드',arkGridGem:'아크 그리드 젬',relicManaCore:'보구 마력핵',accessoryManaCore:'장신구 마력핵',gem:'1레벨 광휘의 보석',relicEngravingBag:'유물 각인서 랜덤 주머니',cardPack:'카드 팩',engravingManual:'각인 비법서',silver:'실링',fusion:'루멘테르 융화재료'};
@@ -7,7 +7,7 @@ const bindings={unknown:'귀속 미확인',tradeable:'거래 가능','roster-bou
 const assetMap={'relic-mana-core':'보구 마력핵','accessory-mana-core':'장신구 마력핵','engraving-manual':'각인 비법서','lumenter-fusion':'루멘테르 융화재료'};
 const assetLabel={...assetMap,'gem-lv1':'1레벨 광휘의 보석','relic-engraving-bag':'유물 각인서 랜덤 주머니','ark-grid-gem:heroic-random':'영웅 아크 그리드 젬 랜덤','ark-grid-gem:heroic-choice':'영웅 아크 그리드 젬 선택','ark-grid-gem:heroic-fixed-option':'옵션 고정 영웅 젬'};
 const gradeLabel={rare:'희귀',heroic:'영웅',legendary:'전설',relic:'유물',ancient:'고대'};
-const defaultCompass=()=>({scope:'character',settlementDate:'',q:null,xp:0,blessing:false,eligible:true,gearAverage:null,accessoryAverage:null,offers:[],serial:0});
+const defaultCompass=()=>({scope:'character',settlementDate:'',q:null,lastQ:null,xp:0,blessing:false,eligible:true,gearAverage:null,accessoryAverage:null,offers:[],serial:0});
 const defaultLedger=()=>({q:null,selectedCount:0,dispatchCount:0,unitCost:null,tickets:0,receivedGold:0,plannedGold:0,conditionalGold:0});
 const STORE='loa-reward-comparison-v1';let saved={};try{const s=JSON.parse(localStorage.getItem(STORE)||'{}');if(s&&typeof s==='object'&&!Array.isArray(s))saved=s}catch{}
 let snapshot=null,record=null,active=null;
@@ -16,13 +16,13 @@ function message(id,text){$(id).textContent=text}
 function selectOptions(items,labels){return items.map(x=>'<option value="'+h(x)+'">'+h(labels[x]??x)+'</option>').join('')}
 function renderCompassInputs(){
  const c=record.compass;
- $('cm-scope').value=c.scope;$('cm-date').value=c.settlementDate||'';$('cm-grade').value=c.q??'';$('cm-xp').value=c.xp;$('cm-blessing').checked=c.blessing;$('cm-eligible').checked=c.eligible;
+ $('cm-scope').value=c.scope;$('cm-date').value=c.settlementDate||'';$('cm-grade').value=c.q??'';$('cm-last-q').value=c.lastQ??'';$('cm-xp').value=c.xp;$('cm-blessing').checked=c.blessing;$('cm-eligible').checked=c.eligible;
  $('cm-gear').value=c.gearAverage??'';$('cm-acc').value=c.accessoryAverage??'';$('cm-type').innerHTML=selectOptions(c.scope==='character'?charTypes:rosterTypes,label);
  $('cm-gear-fields').hidden=c.scope==='roster';$('cm-binding').innerHTML=selectOptions(Object.keys(bindings),bindings);
  showOffers();
 }
 function readCompass(){
- const c=record.compass;c.settlementDate=$('cm-date').value;c.q=qty($('cm-grade').value);c.xp=qty($('cm-xp').value)??0;c.blessing=$('cm-blessing').checked;c.eligible=$('cm-eligible').checked;c.gearAverage=qty($('cm-gear').value);c.accessoryAverage=qty($('cm-acc').value);return c;
+ const c=record.compass;c.settlementDate=$('cm-date').value;c.q=qty($('cm-grade').value);c.lastQ=qty($('cm-last-q').value);c.xp=qty($('cm-xp').value)??0;c.blessing=$('cm-blessing').checked;c.eligible=$('cm-eligible').checked;c.gearAverage=qty($('cm-gear').value);c.accessoryAverage=qty($('cm-acc').value);return c;
 }
 function context(){const c=record.compass;return {scope:c.scope,owner:active,q:c.q,gearAverage:c.gearAverage,accessoryAverage:c.accessoryAverage};}
 function bundleText(v){
@@ -36,7 +36,10 @@ function bundleText(v){
  return s.length?s.map(x=>'<span>'+h(x)+'</span>').join(''):'<span>확정 재화 없음</span>';
 }
 function showOffers(){
- const c=record.compass;
+ const c=record.compass;const q=nextQ(c.lastQ);
+ const last=q.known?'입력한 지난주 Q '+fmt(c.lastQ)+' → 관측 기준 '+q.tier+'단계'+(c.q!=null&&c.q!==q.tier?' · 실제 보상 단계 입력과 다름 (사용자가 게임에서 확인한 단계만 보상 비교에 사용)':''):'지난주 마지막 보상 Q 미입력 · 현재 P/Q로 자동 추정하지 않음';
+ const recordGear=c.scope==='character'?['장비','장신구'].map((label,i)=>{const v=i?c.accessoryAverage:c.gearAverage,g=compassGearGrade(v);return label+' 최고 기록 '+fmt(v)+' · '+(g.known?gradeLabel[g.grade]+(g.specialVariantProbability?' (특수 고대 가능)':''):'등급 미확인')}).join(' / '):'원정대 보상 Q는 지난주 접속 캐릭터의 최고 기록';
+ message('cm-record-check',last+' · '+recordGear);
  try{
  const slots=compassSlots(c);message('cm-meta',slots.eligible?'기본 '+slots.baseSlots+'칸 / 선택지 '+slots.slots+'칸 / 최대 '+slots.picks+'개 선택 · 입력 '+c.offers.length+'칸'+(slots.needsConfirmation?' · 축복만 적용된 상태는 게임 확인':''):'현재 나침반 대상 아님');
  $('cm-offers').innerHTML=c.offers.length?c.offers.map(o=>{
@@ -134,7 +137,7 @@ function setup(){
  $('wk-gem-calc').onclick=gemForecast;
  $('cm-scope').onchange=()=>{const old=record.compass.scope,newScope=$('cm-scope').value;if(old===newScope)return;readCompass();if(old==='character')record.charCompass=record.compass;else saved.__rosterCompass=record.compass;record.compass={...defaultCompass(),...(newScope==='character'?record.charCompass:saved.__rosterCompass),scope:newScope};store();renderCompassInputs()};
   $('cm-date').onchange=()=>{const old=record.compass.settlementDate||'',newDate=$('cm-date').value;if(record.compass.offers.length&&old&&newDate!==old){if(!confirm('정산 일자를 변경하면 현재 선택지 목록을 비웁니다. 진행할까요?')){$('cm-date').value=old;return;}record.compass.offers=[];}readCompass();store();showOffers()};
- for(const id of ['cm-grade','cm-xp','cm-blessing','cm-eligible','cm-gear','cm-acc'])$(id).onchange=()=>{readCompass();store();showOffers()};
+ for(const id of ['cm-grade','cm-last-q','cm-xp','cm-blessing','cm-eligible','cm-gear','cm-acc'])$(id).onchange=()=>{readCompass();store();showOffers()};
  $('cm-add').onclick=()=>{try{
  const c=readCompass(),meta=compassSlots(c),type=$('cm-type').value,tier=$('cm-tier').value;
  if(c.offers.length>=meta.slots)throw Error('활성화된 보상 슬롯을 초과합니다.');
@@ -151,8 +154,17 @@ function setup(){
   $(p+'-binding').innerHTML=selectOptions(Object.keys(bindings),bindings);$(p+'-compare').onclick=()=>external(p);
  }
 }
+function showCurrentCuts(s){
+ const a=s.currentAverages||{},nodes=[['장비',a.gearAverage],['장신구',a.accessoryAverage]];
+ $('cm-current-cuts').innerHTML=nodes.map(([label,v])=>{const g=compassCutProgress(v);
+ if(!g.known)return '<article class="result-row"><h3>'+label+'</h3><p>현재 평균 미확인 · 공식 캐릭터 조회 필요</p></article>';
+ const now=g.current.known?gradeLabel[g.current.grade]+(g.current.specialVariantProbability?' · 특수 고대 가능':''):'공개 등급표 미만';
+ const next=g.next===null?'공개 최고 구간':g.next>=1825?'1825 특수 고대 확률 구간':fmt(g.next)+' '+gradeLabel[g.nextGrade.grade];
+ return '<article class="result-row"><h3>'+label+' · '+fmt(g.average)+'</h3><p>현재 평균 기준 '+h(now)+' → '+h(next)+'</p>'+(g.next===null?'':'<div class="result-stats"><span>8부위 총 IL +'+fmt(g.sumGap)+'</span><span>연마 +5 기준 '+fmt(g.stepEquivalents)+'단계 상당 (이론)</span></div>')+'</article>'
+ }).join('')
+}
 export function updateRewardUI(s){
- snapshot=s;
+ snapshot=s;showCurrentCuts(s);
  if(active!==s.current||!record){
   active=s.current;
   const found=saved[active]||{};record={...found,compass:{...defaultCompass(),...(found.compass?.scope==='roster'?saved.__rosterCompass:found.compass||{})},ledger:{...defaultLedger(),...(found.ledger||{})}};

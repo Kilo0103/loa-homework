@@ -1,4 +1,4 @@
-import {fetchArmory,generateGrowth,asSolverRaw} from './growth-generator.mjs';
+import {fetchArmory,generateGrowth,asSolverRaw,engravingRelativePreview} from './growth-generator.mjs';
 import {updateRewardUI} from './reward-ui.mjs';
 import {KEY,fresh,normalize} from './state.mjs';
 import {MATERIALS,emptyInventory,qty,nextQ,buildCandidate,singleAnalysis,solve,projectedRoutes} from './efficiency-core.mjs';
@@ -74,12 +74,13 @@ function render(){
  renderRewards(raws)
 }
 function renderRewards(actions){
- updateRewardUI({current,characterIds:board.characters.length?board.characters.map(c=>c.id):[current],base:rec.base,settings:rec.settings,prefs:prefs(),actions});
+ updateRewardUI({current,characterIds:board.characters.length?board.characters.map(c=>c.id):[current],base:rec.base,settings:rec.settings,prefs:prefs(),actions,currentAverages:autoSession()?.snapshot.derived||null});
  const c=board.characters.find(x=>x.id===current);
+ const strategy=$('daily-strategy');strategy.hidden=!(c?.weekly?.some(t=>t.active&&t.kind==='raid'&&t.done<t.target)&&c?.daily?.some(t=>t.active&&t.done<t.target));if(!strategy.hidden)strategy.textContent='레이드와 일일 의뢰가 모두 남아 있습니다. 실제 레이드 장비 획득·연마 등으로 보상 단계 상승이 가능한 경우 레이드 → 성장 → 일일 의뢰 순서를 비교하세요. 현재 P 상승이 Q 상승을 보장하지 않으므로 게임 보상 단계를 확인하고, 일일 초기화·평판 기회를 놓치지 마세요.';
  const projected=projectedRoutes(board,current);$('weekly-summary').textContent=!projected.eligible?'숙제판 캐릭터 또는 콘텐츠 개방 조건을 먼저 확인하세요.': '미완료 주간 경로 예상: 귀속 '+fmt(projected.fixed)+' G · 유통 '+fmt(projected.trade||0)+' G · 더보기 '+fmt(projected.chestCost||0)+' G · 미확인 '+fmt(projected.unknown||0)+'건. 실제 수령 전 예상치.';
  for(const key of ['daily','weekly']){$(key+'-rows').innerHTML=c?.[key]?.length?'<div class="result-list">'+c[key].filter(x=>x.active).map(t=>'<article class="result-row"><h3>'+h(t.name)+'</h3><small>완료 '+t.done+'/'+t.target+' · 귀속 '+fmt(t.reward?.boundGold)+'G · 유통 '+fmt(t.reward?.circulatingGold)+'G · 더보기 '+fmt(t.reward?.chestCost)+'G</small></article>').join('')+'</div>':'<div class="notice">숙제 현황에서 캐릭터별 실제 콘텐츠를 먼저 선택하세요.</div>'}
  const q=nextQ(rec.base.q),highest=Math.max(-1,...board.characters.filter(x=>typeof x.rewardPower==='number').map(x=>x.rewardPower),rec.base.q??-1),hq=nextQ(highest>=0?highest:null),reward=[15000,16500,19500,24000,31500,36000,40500,45000,52500];
- $('compass-info').innerHTML='<div class="result-row"><h3>현재 캐릭터</h3><p>'+h(q.known?q.tier+'단계 · 다음 Q '+(q.next??'최고'):'보상 전투력 미확인')+'</p>'+(q.known?'<p>귀속 골드 보상이 제시될 경우 일반 '+fmt(reward[q.tier-1])+' / 스페셜 '+fmt(2*reward[q.tier-1])+' G (선택한 경우만)</p>':'')+'<h3>입력된 캐릭터 중 원정대 최고</h3><p>'+h(hq.known?fmt(highest)+' Q · '+hq.tier+'단계':'미확인')+' · 다른 캐릭터 미입력 시 실제 최고 미확정</p></div>';
+ $('compass-info').innerHTML='<div class="result-row"><h3>현재 입력한 캐릭터 Q (지난주 기록 아님)</h3><p>'+h(q.known?q.tier+'단계 · 다음 Q '+(q.next??'최고'):'보상 전투력 미확인')+'</p>'+(q.known?'<p>귀속 골드 보상이 제시될 경우 일반 '+fmt(reward[q.tier-1])+' / 스페셜 '+fmt(2*reward[q.tier-1])+' G (선택한 경우만)</p>':'')+'<h3>현재 입력된 캐릭터 중 원정대 최고 (지난주 기록 아님)</h3><p>'+h(hq.known?fmt(highest)+' Q · '+hq.tier+'단계':'미확인')+' · 다른 캐릭터 미입력 시 실제 최고 미확정</p></div>';
 }
 $('character').innerHTML='<option value="manual">별도 수동 계산</option>'+board.characters.map(c=>'<option value="'+h(c.id)+'">'+h(c.name)+'</option>').join('');$('character').value=current;
 $('holdings').innerHTML=MATERIALS.map(k=>'<label>'+h(k)+'<input type="number" min="0" step="1" value="0" data-material="'+h(k)+'"></label>').join('');
@@ -104,7 +105,7 @@ $('lookup').onclick=async()=>{
  if(current!==owner||$('name').value.trim()!==name){$('lookup-status').textContent='선택 캐릭터 변경 · 이전 조회는 반영하지 않았습니다.';return}
  capture();
  rec.base={...rec.base,name:snapshot.base.name,job:snapshot.base.job||'',level:snapshot.base.level,p:snapshot.base.p,q:null,orb:null};
- sessions.set(current,{snapshot,supp:{role:null,mapping:{},engravings:{},slots:{},apBefore:{mainStat:snapshot.derived?.mainStat??null,weaponAP:snapshot.derived?.weaponAP??null}},locks:new Set()});inspected=null;
+ sessions.set(current,{snapshot,supp:{role:null,mapping:{engravingConfirmed:true},engravings:{},slots:{},apBefore:{mainStat:snapshot.derived?.mainStat??null,weaponAP:snapshot.derived?.weaponAP??null}},locks:new Set()});inspected=null;
  loadFields();save();render();$('lookup-status').textContent='공식 프로필 조회 성공 · 장비/각인 성장 후보에서 확인하세요. Q와 보주 가산점은 직접 입력';
  $('lookup-info').textContent='조회: '+new Date().toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})+' KST · '+String(snapshot.base.server||'')+' · 기존 숙제판 데이터는 변경하지 않았습니다.';
  }catch(e){$('lookup-status').textContent='조회 실패: '+(/^공식 API HTTP \d+$/.test(e.message)?e.message:'네트워크 또는 응답 오류')+' · 수동 입력을 이용하세요.'}finally{$('lookup').disabled=false}
@@ -123,6 +124,8 @@ function renderAuto(){
  const g=generated(st);
  $('auto-status').textContent='조회 발견 '+g.rows.length+'개 · 계산 가능 '+g.ready.length+'개 · 추가 확인 '+g.unresolved.length+'개 · '+g.coverage;
  const d=st.snapshot.derived||{};$('auto-derived').textContent='공식 툴팁 확인 · 장비 '+(d.equipmentCount??0)+'/16 슬롯 · 장비 평균 '+fmt(d.gearAverage)+' · 장신구 평균 '+fmt(d.accessoryAverage)+' · 장비 주스탯 합 '+fmt(d.mainStat)+' · 무기 공격력 합 '+fmt(d.weaponAP)+' · 프로필 기본 AP '+fmt(d.baseAP)+' · 미확인은 추정하지 않음';
+ const previews=engravingRelativePreview(g);
+ $('auto-relative').hidden=!previews.length;$('auto-relative').innerHTML=previews.length?'<h3>각인 상대 성장률 미리보기 (절대 P/Q 미확인)</h3><p>보주 제외 부분의 상대 증가율만 계산합니다. 보주 O를 한 번 확인하면 절대 P 계산이 가능해집니다. 다음 값은 효율/목표 경로에서 제외됩니다.</p>'+previews.map(r=>'<p>'+h(r.title)+' · +'+Number(r.relativePercent).toFixed(4)+'% · '+fmt(r.books)+' 비법서 / '+fmt(r.silver)+' 실링'+'</p>').join(''):'';
  $('auto-ap').innerHTML=Object.entries(apNames).map(([k,v])=>inp(k,v,st.supp.apBefore[k])).join('');
  $('auto-list').innerHTML=g.rows.length?g.rows.map(r=>'<article class="result-row"><div class="rowline"><h3>'+h(r.title)+'</h3><button type="button" data-auto-id="'+h(r.id)+'">확인 · 설정</button></div><b class="'+(r.status==='ready'?'success':'bad')+'">'+(r.status==='ready'?'계산 가능':r.status==='conditional'?'조건부 · 경로 제외':'확인 필요')+'</b> · '+(r.deltaP==null?'P 미확인':fmt(r.deltaP)+' P')+'<small>'+h(r.missing.join(' · '))+'</small><small>'+h(rawLabel(r,st))+'</small></article>').join(''):'<p class="notice">장비/각인 상세 필드가 반환되지 않았거나 추가 후보가 없습니다. 수동 후보를 사용하세요.</p>';
  if(inspected&&g.rows.some(r=>r.id===inspected))editAuto(g.rows.find(r=>r.id===inspected),st);else $('auto-edit').hidden=true;

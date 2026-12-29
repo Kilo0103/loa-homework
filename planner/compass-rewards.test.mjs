@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {compassSlots,averageGearLevels,compassGearGrade,rewardBundle,mergeVectors,compareActualOffers,dispatchReserve,commissionGold,commissionDay,creditOptimizerPrefs} from './compass-rewards.mjs';
+import {compassSlots,averageGearLevels,compassGearGrade,compassCutProgress,rewardBundle,mergeVectors,compareActualOffers,dispatchReserve,commissionGold,commissionDay,creditOptimizerPrefs} from './compass-rewards.mjs';
 let n=0;function test(fn){fn();n++}
 test(()=>assert.equal(compassSlots({scope:'character',xp:600}).slots,6));
 test(()=>assert.equal(compassSlots({scope:'roster',xp:400,blessing:true}).picks,2));
@@ -69,3 +69,8 @@ assert.equal(frontierGemForecast([1,15,0,null]).unknown,1);
 assert.equal(creditOptimizerPrefs({tradeBudget:100,materials:{}},{boundGold:{},circulatingGold:1000},{charId:'c1'}).prefs.tradeBudget,100);
 assert.equal(creditOptimizerPrefs({materials:{}},rewardBundle({...offer('h','head'),unpolishedConfirmed:true},{...char,gearAverage:1700}),{charId:'c1'}).prefs.materials['미연마 희귀 투구'],1);
 console.log('4 forecast/budget/inventory tests passed');
+
+test(()=>{const r=compassCutProgress(1710);assert.equal(r.next,1725);assert.equal(r.sumGap,120);assert.equal(r.stepEquivalents,24);assert.equal(r.nextGrade.grade,'heroic')});
+test(()=>{const r=compassCutProgress(1799.375);assert.equal(r.next,1800);assert.equal(r.sumGap,5);assert.equal(r.stepEquivalents,1)});
+test(()=>{const r=compassCutProgress(1800);assert.equal(r.next,1825);assert.equal(r.nextGrade.specialVariantProbability,.01);assert.equal(r.stepEquivalents,40)});
+test(()=>{assert.equal(compassCutProgress(1825).next,null);assert.equal(compassCutProgress(null).known,false);assert.equal(compassCutProgress('1710').known,false)});console.log('4 current cutoff distance tests passed');

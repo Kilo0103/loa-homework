@@ -16,10 +16,10 @@
 <section class="card compact" id="auto-growth"><h2>캐릭터 자동 성장 후보</h2>
 <p id="auto-status" role="status">공식 캐릭터를 조회하면 장비, 각인, 보석, 아크 그리드의 다음 후보를 발견합니다.</p>
 <div id="auto-controls" hidden><p class="task-meta">조회된 원시 데이터의 단계 의미와 비용·효과를 확인한 후보만 효율표 및 보상 비교에 사용합니다. 보주 가산점 0은 실제 없을 때만 입력하세요.</p>
-<div class="fields"><label>역할<select id="auto-role"><option value="">확인 필요</option><option value="dealer">딜러</option><option value="support">서포터</option></select></label><label>보주 가산점 O<input id="auto-orb" type="number" min="0" step="any" placeholder="없으면 0"></label></div>
-<div class="checks"><label><input id="auto-map-engr" type="checkbox">각인 API Level=비법서 단계, EnhanceLevel=슬롯 단계 확인</label></div>
+<div class="fields"><label>역할<select id="auto-role"><option value="">확인 필요</option><option value="dealer">딜러</option><option value="support">서포터</option></select></label><label>보주 가산점 O (없음 확인 시 0)<input id="auto-orb" type="number" min="0" step="any" placeholder="없으면 0"></label></div>
+<div class="checks"><label><input id="auto-map-engr" type="checkbox">각인 API 자동 단계 매핑 (12/29 실제/공개 교차검증 표본: Level=비법서, EnhanceLevel=슬롯). 다르면 해제 후 수정</label></div>
 <details><summary>기본 공격력 상대식 입력 (선택)</summary><div id="auto-ap" class="fields"></div><p class="task-meta">공식 툴팁에서 완전한 16슬롯 주스탯/무기 공격력 합계를 확인하면 자동 기입합니다. 나머지 배율은 실제 확인한 경우만 입력합니다. 1.08은 8% 증가 배율입니다.</p><button id="auto-ap-save">기본 공격력 입력 적용</button></details>
-<div id="auto-derived" class="notice"></div><div id="auto-list" class="result-list"></div>
+<div id="auto-derived" class="notice"></div><div id="auto-relative" class="notice"></div><div id="auto-list" class="result-list"></div>
 <div id="auto-edit" hidden></div></div></section>
  <div class="eff-grid">
   <section class="card compact"><h2>목표 · 보유 자산</h2><div class="fields">
@@ -57,7 +57,7 @@
  </div><section class="card compact"><div class="rowline"><h2>성장 효율표</h2><label>정렬 <select id="sort"><option value="power">전투력 증가</option><option value="trade">유통 골드 소모</option><option value="bound">귀속 골드 소모</option></select></label></div><div id="action-results"></div></section>
  <section class="card compact"><h2>목표 성장 경로</h2><p class="task-meta">후보군 내 결정적·서로 독립적으로 확인된 행동만 조합합니다. 최저가/최대 전투력은 입력 후보 및 탐색 범위 내이며 전체 게임에 대한 보장이 아닙니다.</p><div id="routes"></div></section>
 </div>
-<section id="daily" data-panel="daily" class="card compact" hidden><h2>일일 의뢰 보상</h2><p>실제로 숙제판에 지정한 일일 의뢰와 향후 귀속 골드·파견 예비비를 계산합니다. 예상 재화는 현재 보유량에 자동 반영하지 않습니다.</p><div id="daily-rows"></div>
+<section id="daily" data-panel="daily" class="card compact" hidden><h2>일일 의뢰 보상</h2><p>실제로 숙제판에 지정한 일일 의뢰와 향후 귀속 골드·파견 예비비를 계산합니다. 예상 재화는 현재 보유량에 자동 반영하지 않습니다.</p><div id="daily-rows"></div><div id="daily-strategy" class="notice" hidden></div><p class="task-meta">12/29 모험가 의뢰 관측: 9단계 일일 장신구 마력핵 15개와 고대 무기 조율석 3개는 원정대 귀속으로 표시됨. 해당 실제 보상 선택 시에만 적용하며 나침반의 귀속 유형으로 추정하지 않습니다.</p>
 <div class="reward-box"><h3>이번 주 예상 · 선택 캐릭터</h3><div class="fields">
 <label>보상 단계 1–9 (게임 확인)<input id="dl-grade" type="number" min="1" max="9" step="1"></label><label>골드 의뢰 선택 예정 횟수<input id="dl-count" type="number" min="0" max="49" step="1"></label>
 <label>파견 예정 횟수<input id="dl-dispatch" type="number" min="0" max="49" step="1"></label><label>파견 1회 비용 (실제 확인)<input id="dl-cost" type="number" min="0" step="1"></label><label>즉시 완료권 수<input id="dl-tickets" type="number" min="0" step="1"></label>
@@ -66,11 +66,11 @@
 <section id="weekly" data-panel="weekly" class="card compact" hidden><h2>주간 레이드 · 더보기</h2><p>현재 저장된 실제 경로와 입력 보상입니다. 더보기 비용은 별도 표시하며 실제 성장 자료를 확인하기 전에는 추천하지 않습니다.</p><div id="weekly-summary" class="notice"></div><div id="weekly-rows"></div>
 <div class="reward-box"><h3>주간 보석 수급 전망</h3><div class="fields"><label>가디언 프론티어 최고 완료 단계 (0=미완료)<input id="wk-frontier" type="number" min="0" max="15" step="1" placeholder="실제 단계"></label></div><button id="wk-gem-calc" class="primary">보석 예정 수량 계산</button><div id="wk-gems" class="notice" role="status"></div><p><span class="task-meta">12/23 시즌 관측 수량표</span> (공식 확률표 아님, 2027/03/17 전 시즌 기준)</p></div><p>일일 탭에서 예정 수입과 파견 예비비를 별도로 비교할 수 있습니다. 예정 수입이 현재 잔액에 자동 합산되지는 않습니다.</p></section>
 <section id="compass" data-panel="compass" class="card compact" hidden>
-<h2>황금 나침반</h2><div id="compass-info"></div>
+<h2>황금 나침반</h2><div id="compass-info"></div><div class="reward-box"><h3>현재 장비 · 장신구 성장 구간</h3><p class="task-meta">공식 조회의 현재 8부위 평균입니다. 지난주 최고 기록을 대신하지 않습니다. 다음 구간까지 필요한 총 아이템 레벨 증가량과 +5 연마 단계 환산은 이론값이며 보유 장비·단계 제한·가격·실제 달성 가능 여부는 미반영합니다.</p><div id="cm-current-cuts" class="result-list"></div></div>
 <p class="task-meta">수요일 06:00 KST 정산. 장비와 장신구는 각각 지난주 최고 8부위 평균, 기타 재화는 지난주 마지막 장착 상태의 보상 전투력에 따른 단계. 원정대는 접속한 캐릭터 중 최고 기록. <strong>현재 표시 전투력 P와 보상 단계는 다릅니다.</strong></p>
-<div class="reward-box"><h3>1. 결산 기록 입력</h3><div class="fields"><label>보상 범위<select id="cm-scope"><option value="character">선택 캐릭터</option><option value="roster">원정대 공용</option></select></label><label>정산 일자<input id="cm-date" type="date"></label><label>실제 보상 단계 (1–9)<input id="cm-grade" type="number" min="1" max="9" step="1" placeholder="게임에서 확인"></label><label>지난주 XP<input id="cm-xp" type="number" step="1" min="0"></label></div>
+<div class="reward-box"><h3>1. 결산 기록 입력</h3><div class="fields"><label>보상 범위<select id="cm-scope"><option value="character">선택 캐릭터</option><option value="roster">원정대 공용</option></select></label><label>정산 일자<input id="cm-date" type="date"></label><label>지난주 마지막 보상 전투력 Q (수동)<input id="cm-last-q" type="number" min="0" step=".01" placeholder="지난주 마지막 장착 기준"></label><label>실제 보상 단계 (1–9)<input id="cm-grade" type="number" min="1" max="9" step="1" placeholder="게임에서 확인"></label><label>지난주 XP<input id="cm-xp" type="number" step="1" min="0"></label></div>
 <div id="cm-gear-fields" class="fields"><label>장비 8부위 최고 평균<input id="cm-gear" type="number" min="1700" step=".01" placeholder="지난주 기록"></label><label>장신구 8부위 최고 평균<input id="cm-acc" type="number" min="1700" step=".01" placeholder="지난주 기록"></label></div>
-<div class="checks"><label><input id="cm-blessing" type="checkbox">보상 강화 적용 (축복)</label><label><input id="cm-eligible" type="checkbox">나침반 보상 수령 대상</label></div><div id="cm-meta" class="notice" role="status"></div>
+<div class="checks"><label><input id="cm-blessing" type="checkbox">보상 강화 적용 (축복)</label><label><input id="cm-eligible" type="checkbox">나침반 보상 수령 대상</label></div><div id="cm-record-check" class="notice" role="status"></div><div id="cm-meta" class="notice" role="status"></div>
 <p class="task-meta">캐릭터 600XP / 원정대 400XP, 100XP마다 1칸. 축복 적용 시 2칸 추가·1개 추가 선택. 스페셜 확률은 기본 30%, 축복 50%이며 실제 선택지는 직접 입력합니다.</p></div>
 <div class="reward-box"><h3>2. 실제 표시된 선택지</h3><div class="fields"><label>보상 유형<select id="cm-type"></select></label><label>등급<select id="cm-tier"><option value="normal">노말</option><option value="special">스페셜</option></select></label><label>아이템 귀속 확인<select id="cm-binding"></select></label></div>
 <div class="checks"><label><input id="cm-gear-verified" type="checkbox">실제로 확인한 미연마 투구 (동일 재료용 장비만)</label></div><div class="form-actions"><button id="cm-add">선택지 추가</button><button id="cm-clear">선택지 비우기</button><button id="cm-compare" class="primary">보상별 성장 경로 비교</button></div><div id="cm-offers" class="result-list"></div></div>

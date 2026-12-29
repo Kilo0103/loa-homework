@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {normalizeArmory,parseEquipmentTooltip,fetchArmory,engravingFactor,apValue,relativePower,generateGrowth,buildSolverActions,simulateOperandChanges} from './growth-generator.mjs';
+import {normalizeArmory,parseEquipmentTooltip,fetchArmory,engravingRelativePreview,engravingFactor,apValue,relativePower,generateGrowth,buildSolverActions,simulateOperandChanges} from './growth-generator.mjs';
 import {emptyInventory,solve,singleAnalysis} from './efficiency-core.mjs';
 const tooltip=(ilvl,fields,labels=[])=>JSON.stringify({Element_001:{type:'ItemTitle',value:{leftStr2:'<FONT>아이템 레벨 '+ilvl+' (티어 4)</FONT>'}},Element_004:{type:'ItemPartBox',value:{Element_000:'기본 효과',Element_001:fields}},...Object.fromEntries(labels.map((x,i)=>['Element_'+(6+i),{type:'ItemPartBox',value:{Element_000:x,Element_001:'IGNORED_SECRET_HTML'}}]))});
 const fixture={
@@ -32,7 +32,8 @@ const wrong=normalizeArmory({...realShape,ArmoryEquipment:realShape.ArmoryEquipm
 assert.equal(parseEquipmentTooltip(tooltip(1700,'힘 +1<BR>민첩 +1<BR>지능 +1',['[연마] 1단계','[연마] 2단계'])).polish,null);
 assert.equal(parseEquipmentTooltip('<not-json>').tier,null);
 let gen=generateGrowth(s);
-assert.equal(gen.ready.length,0);assert(gen.rows.some(r=>r.deltaP===null&&r.missing.includes('슬롯 레벨 확인 (공식 API 원시값 의미)')));
+assert.equal(gen.ready.length,0);
+const previewGen=generateGrowth(s,{mapping:{engravingConfirmed:true}}),preview=engravingRelativePreview(previewGen);assert(preview.length>0);assert(preview.every(x=>x.relativePercent>0&&x.books>0&&x.silver>0));assert.equal(previewGen.ready.length,0);assert.equal(buildSolverActions(previewGen).length,0);assert.equal(engravingRelativePreview(generateGrowth(s,{orb:0,mapping:{engravingConfirmed:true}})).length,0);assert(gen.rows.some(r=>r.deltaP===null&&r.missing.includes('슬롯 레벨 확인 (공식 API 원시값 의미)')));
 assert(gen.rows.some(r=>r.family==='phase'&&r.phase===null));assert(gen.rows.some(r=>r.family==='unknown'));assert.equal(generateGrowth(s,{mapping:{equipmentConfirmed:true}}).rows.find(r=>r.id===s.equipment[2].id+':polish').current,null);
 assert.equal(generateGrowth(normalizeArmory({CharacterName:'Manual only',CombatPower:'N/A'})).base.p,null);
 assert.throws(()=>normalizeArmory({}));
@@ -53,8 +54,8 @@ const necklace=find(s.equipment[3].id+':phase');assert.equal(necklace.status,'re
 const engr=find(s.engravings[0].id+':slot');assert(Math.abs(engr.deltaP-7.17)<.005);assert.equal(engr.status,'ready');
 const a=find(s.engravings[1].id+':slot'),b=find(s.engravings[2].id+':slot');assert.equal(a.status,'ready');assert.equal(b.status,'ready');
 assert.equal(a.cost.books,140);assert.equal(a.cost.silver,100000);
-for(const [slot,books,silver] of [[0,100,50000],[1,140,100000],[2,180,200000],[3,240,500000]]){const gg=generateGrowth(s,{orb:0,engravings:{[s.engravings[1].id]:{bookRank:0,slotLevel:slot}}});const row=gg.rows.find(x=>x.group===s.engravings[1].id);assert.equal(row.cost.books,books);assert.equal(row.cost.silver,silver)}
-assert.equal(generateGrowth(s,{orb:0,engravings:{[s.engravings[1].id]:{bookRank:0,slotLevel:4}}}).rows.find(x=>x.group===s.engravings[1].id).cost,null);
+for(const [slot,books,silver] of [[0,100,50000],[1,140,100000],[2,180,200000],[3,240,500000],[4,300,1000000],[5,360,2000000],[6,450,5000000]]){const gg=generateGrowth(s,{orb:0,engravings:{[s.engravings[1].id]:{bookRank:0,slotLevel:slot}}});const row=gg.rows.find(x=>x.group===s.engravings[1].id);assert.equal(row.cost.books,books);assert.equal(row.cost.silver,silver)}
+assert.equal(generateGrowth(s,{orb:0,engravings:{[s.engravings[1].id]:{bookRank:0,slotLevel:7}}}).rows.find(x=>x.group===s.engravings[1].id),undefined);
 assert.equal(find(s.engravings[3].id+':slot').status,'needs-input');assert.equal(find(s.engravings[4].id+':slot'),undefined);
 assert.equal(engravingFactor(3,1),1.18);assert.equal(engravingFactor(4,1),1.1875);
 const combined=simulateOperandChanges(gen.base,'dealer',ap,[helmet,a,b]);assert(combined.ok);assert(combined.p>gen.base.p+helmet.deltaP+a.deltaP+b.deltaP);assert.equal(combined.q,null);

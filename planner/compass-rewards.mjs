@@ -82,6 +82,14 @@ export function compassGearGrade(average,tier='normal'){
   if(average>=1825)return {known:true,grade:'ancient',baseLevel:1800,specialVariantProbability:tier==='special'?0.05:0.01,specialVariantBaseEffect:0.03};
   return {known:true,grade:GRADE[i],baseLevel:GATE[i],specialVariantProbability:0};
 }
+// Informational cutoff distance only. No assumption of reachable slots, item ownership, or cost.
+export function compassCutProgress(average){
+ if(typeof average!=='number'||!Number.isFinite(average)||average<0)return {known:false};
+ const current=compassGearGrade(average),thresholds=[...GATE,1825],next=thresholds.find(x=>x>average);
+ if(next===undefined)return {known:true,average,current,next:null,sumGap:0,stepEquivalents:0};
+ const sumGap=Math.max(0,(next-average)*8);
+ return {known:true,average,current,next,nextGrade:compassGearGrade(next),sumGap,stepEquivalents:Math.ceil(sumGap/5-1e-9)}
+}
 function emptyVector(){return{boundGold:{},circulatingGold:0,silver:0,materials:{},gear:[],items:[],gemUnits1:0,unresolved:[]};}
 function addKey(o,k,n){requireInt(n,'quantity');o[k]=(o[k]||0)+n;}
 function addAsset(v,asset,n,scope,owner,binding='unknown'){
