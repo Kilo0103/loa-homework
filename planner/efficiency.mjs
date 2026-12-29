@@ -16,7 +16,7 @@ let current=linkedCharacter||(all.selected==='manual'||active.some(c=>c.id===all
 function newRecord(id){const r=defaults(id),c=currentRoster(id);if(c)r.base={...r.base,name:c.name,job:c.job,server:serverKey(c),level:c.level,p:c.power,q:c.rewardPower};return r}
 function validRecord(x,id){const r=newRecord(id);if(!x||typeof x!=='object')return r;r.base={...r.base,...(x.base||{})};r.settings={...r.settings,...(x.settings||{})};r.materials={...r.materials,...(x.materials||{})};r.prices=Object.fromEntries(Object.entries(x.prices&&typeof x.prices==='object'?x.prices:{}).filter(([k,v])=>validMaterialName(k)&&qty(v)!==null).slice(0,128).map(([k,v])=>[k,qty(v)]));r.actions=Array.isArray(x.actions)?x.actions.filter(a=>a&&typeof a.id==='string').slice(0,40):[];return r}
 function save(){try{all.records[current]=rec;all.selected=current;localStorage.setItem(STORE,JSON.stringify(all));return true}catch{toast('저장 실패 · 브라우저 저장공간을 확인하세요');return false}}
-const sessions=new Map();let inspected=null,autoRanking=[],autoMaterials=[],routeExtras=[],rankFilter='all',routeChoiceKey='',lastRoutes=[],materialSignature='';const openRankRows=new Set();
+const sessions=new Map();let inspected=null,autoRanking=[],autoMaterials=[],routeExtras=[],rankFilter='all',routeChoiceKey=null,lastRoutes=[],materialSignature='';const openRankRows=new Set();
 let timer;function toast(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,3200)}
 function showWorkspace(open,manual=false){
  document.body.dataset.view=open?'results':'landing';$('eff-workspace').hidden=!open;const slot=open?$('header-search-slot'):$('landing-search-slot');slot.appendChild($('lookup-form'));$('header-search-slot').hidden=!open;
@@ -35,7 +35,7 @@ function loadRecordFields(){const s=rec.settings;renderMaterialInputs(true);
  for(const input of $('holdings').querySelectorAll('[data-unit-price]'))input.value=rec.prices[input.dataset.unitPrice]??'';
 }
 function loadRecord(id){
- rec=validRecord(all.records[id],id);routeChoiceKey='';rankFilter='all';openRankRows.clear();autoRanking=[];autoMaterials=[];routeExtras=[];
+ rec=validRecord(all.records[id],id);routeChoiceKey=null;rankFilter='all';openRankRows.clear();autoRanking=[];autoMaterials=[];routeExtras=[];
  const linked=linkedPending&&id===linkedCharacter,c=linked?currentRoster(id):null;
  if(c){const same=rec.base.name===c.name&&rec.base.p===c.power&&rec.base.server===serverKey(c);rec.base={...rec.base,name:c.name,job:c.job,server:serverKey(c),level:c.level,p:c.power,q:c.rewardPower,orb:same?rec.base.orb:null};linkedPending=false;save()}
  loadFields();loadRecordFields();render();showWorkspace(!!linked||hasProfile()&&Object.hasOwn(all.records,id))
@@ -112,7 +112,7 @@ function render(){
   if(res.error)out='<p class="notice">'+h(res.error)+'</p>';
   else {
    lastRoutes=res.routes||[];
-   let selectedIndex=lastRoutes.findIndex(route=>route.path.join('|')===routeChoiceKey);if(selectedIndex<0)selectedIndex=0;
+   let selectedIndex=routeChoiceKey===null?0:lastRoutes.findIndex(route=>route.path.join('|')===routeChoiceKey);if(selectedIndex<0)selectedIndex=0;
    selected=lastRoutes[selectedIndex]||null;
    $('route-status').textContent=fmt(res.states)+'개 상태'+(res.truncated?' · 탐색 한도 도달':' · 검증된 범위');
    if(mode==='max')out+='<p class="task-meta">입력·지원 후보 범위의 최대 전투력: <strong>'+fmt(res.maxVerifiedP)+'</strong> (전체 게임 최대 미확정)</p>';
