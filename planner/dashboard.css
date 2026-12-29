@@ -108,3 +108,7 @@
 .server-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,245px),1fr));gap:9px;min-width:0}
 .dashboard-workspace.is-open .server-cards{grid-template-columns:1fr;gap:7px}
 @media(max-width:680px){.server-cards{grid-template-columns:1fr;gap:7px}}
+
+.lookup-server{border-top:1px solid var(--border);padding-top:8px;margin-top:10px}.lookup-server h4{margin:0;font-size:14px;overflow-wrap:anywhere}.lookup-server .form-actions{flex-wrap:wrap}.lookup-server .form-actions button{font-size:12px;padding:5px 8px;min-height:44px}
+.roster-import-actions{border-top:1px solid var(--border);margin-top:14px;padding-top:8px}.roster-import-actions #roster-action-status{font-size:13px;color:var(--ink);overflow-wrap:anywhere}.roster-import-actions .form-actions{flex-wrap:wrap}
+[data-roster-map][aria-invalid=true]{outline:2px solid var(--gold);outline-offset:2px}
