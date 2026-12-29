@@ -104,7 +104,7 @@ $('lookup').onclick=async()=>{
  if(current!==owner||$('name').value.trim()!==name){$('lookup-status').textContent='선택 캐릭터 변경 · 이전 조회는 반영하지 않았습니다.';return}
  capture();
  rec.base={...rec.base,name:snapshot.base.name,job:snapshot.base.job||'',level:snapshot.base.level,p:snapshot.base.p,q:null,orb:null};
- sessions.set(current,{snapshot,supp:{role:null,mapping:{},engravings:{},slots:{},apBefore:{}},locks:new Set()});inspected=null;
+ sessions.set(current,{snapshot,supp:{role:null,mapping:{},engravings:{},slots:{},apBefore:{mainStat:snapshot.derived?.mainStat??null,weaponAP:snapshot.derived?.weaponAP??null}},locks:new Set()});inspected=null;
  loadFields();save();render();$('lookup-status').textContent='공식 프로필 조회 성공 · 장비/각인 성장 후보에서 확인하세요. Q와 보주 가산점은 직접 입력';
  $('lookup-info').textContent='조회: '+new Date().toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})+' KST · '+String(snapshot.base.server||'')+' · 기존 숙제판 데이터는 변경하지 않았습니다.';
  }catch(e){$('lookup-status').textContent='조회 실패: '+(/^공식 API HTTP \d+$/.test(e.message)?e.message:'네트워크 또는 응답 오류')+' · 수동 입력을 이용하세요.'}finally{$('lookup').disabled=false}
@@ -115,13 +115,14 @@ const inp=(key,label,value='',min=0)=>'<label>'+h(label)+'<input name="'+h(key)+
 const check=(key,label,value)=>'<label><input type="checkbox" name="'+key+'" '+(value?'checked':'')+'>'+h(label)+'</label>';
 function autoSession(){const st=sessions.get(current);return st&&st.snapshot.base.name===rec.base.name&&st.snapshot.base.p===rec.base.p?st:null}
 function generated(st){return generateGrowth(st.snapshot,{...st.supp,orb:rec.base.orb,q:rec.base.q})}
-function rawLabel(r,st){const x=st.snapshot.engravings.find(v=>v.id===r.group)||st.snapshot.equipment.find(v=>v.id===r.group);return x?[x.apiGrade,x.name,...Object.entries(x.rawFields).map(([k,v])=>k+' '+(v??'미확인'))].filter(Boolean).join(' · '):''}
+function rawLabel(r,st){const x=st.snapshot.engravings.find(v=>v.id===r.group)||st.snapshot.equipment.find(v=>v.id===r.group);return x?[x.apiGrade,x.name,...(x.derived?[['아이템 레벨',x.derived.ilvl],['티어',x.derived.tier],['재련',x.derived.honing],['연마',x.derived.polish],['위상',x.derived.phase]].map(([k,v])=>k+' '+(v??'미확인')):Object.entries(x.rawFields).map(([k,v])=>k+' '+(v??'미확인')))].filter(Boolean).join(' · '):''}
 function renderAuto(){
  const st=autoSession();$('auto-controls').hidden=!st;
  if(!st){$('auto-status').textContent=sessions.has(current)?'프로필 변경됨 · 다시 공식 조회해야 자동 후보를 계산할 수 있습니다.':'공식 캐릭터를 조회하면 장비, 각인, 보석, 아크 그리드의 다음 후보를 발견합니다. (조회 세션 내)';return []}
- $('auto-role').value=st.supp.role||'';$('auto-orb').value=rec.base.orb??'';$('auto-map-engr').checked=!!st.supp.mapping.engravingConfirmed;$('auto-map-gear').checked=!!st.supp.mapping.equipmentConfirmed;
+ $('auto-role').value=st.supp.role||'';$('auto-orb').value=rec.base.orb??'';$('auto-map-engr').checked=!!st.supp.mapping.engravingConfirmed;
  const g=generated(st);
  $('auto-status').textContent='조회 발견 '+g.rows.length+'개 · 계산 가능 '+g.ready.length+'개 · 추가 확인 '+g.unresolved.length+'개 · '+g.coverage;
+ const d=st.snapshot.derived||{};$('auto-derived').textContent='공식 툴팁 확인 · 장비 '+(d.equipmentCount??0)+'/16 슬롯 · 장비 평균 '+fmt(d.gearAverage)+' · 장신구 평균 '+fmt(d.accessoryAverage)+' · 장비 주스탯 합 '+fmt(d.mainStat)+' · 무기 공격력 합 '+fmt(d.weaponAP)+' · 프로필 기본 AP '+fmt(d.baseAP)+' · 미확인은 추정하지 않음';
  $('auto-ap').innerHTML=Object.entries(apNames).map(([k,v])=>inp(k,v,st.supp.apBefore[k])).join('');
  $('auto-list').innerHTML=g.rows.length?g.rows.map(r=>'<article class="result-row"><div class="rowline"><h3>'+h(r.title)+'</h3><button type="button" data-auto-id="'+h(r.id)+'">확인 · 설정</button></div><b class="'+(r.status==='ready'?'success':'bad')+'">'+(r.status==='ready'?'계산 가능':r.status==='conditional'?'조건부 · 경로 제외':'확인 필요')+'</b> · '+(r.deltaP==null?'P 미확인':fmt(r.deltaP)+' P')+'<small>'+h(r.missing.join(' · '))+'</small><small>'+h(rawLabel(r,st))+'</small></article>').join(''):'<p class="notice">장비/각인 상세 필드가 반환되지 않았거나 추가 후보가 없습니다. 수동 후보를 사용하세요.</p>';
  if(inspected&&g.rows.some(r=>r.id===inspected))editAuto(g.rows.find(r=>r.id===inspected),st);else $('auto-edit').hidden=true;
@@ -132,7 +133,7 @@ function editAuto(r,st){
  let fields='',checks='',sub=r.family==='engraving'?st.supp.engravings[r.group]||{}:st.supp.slots[r.group]||{},next=sub;
  if(r.family==='engraving'){fields+=inp('bookRank','비법서 단계 (0~4)',sub.bookRank??r.bookRank)+inp('slotLevel','슬롯 단계 (0~6)',sub.slotLevel??r.slot)+inp('oldFactor','현재 개별 각인 전투력 계수',sub.oldFactor??r.oldFactor)}
  else if(['polish','honing','phase'].includes(r.family)){
-  next=sub[r.family+'Next']||{};fields+=inp('tier','장비 티어',sub.tier);
+  next=sub[r.family+'Next']||{};fields+=inp('tier','장비 티어',sub.tier??r.tier);
   if(r.family==='phase'){fields+=inp('phase','현재 위상',sub.phase??r.phase)+inp('phaseXP','현재 XP',sub.phaseXP??r.xp);checks+=check('retainsStoredOptions','기존 저장 효과 유지 확인',next.retainsStoredOptions)}
   else fields+=inp(r.family,'현재 단계',sub[r.family]??r.current);
   fields+=inp('oldEffect','현재 상대 인자',next.oldEffect)+inp('newEffect','다음 상대 인자',next.newEffect);
@@ -155,6 +156,6 @@ function editAuto(r,st){
  inspected=null;render();toast('자동 후보 조건을 적용했습니다. 조회 세션에서 계산합니다.')};
 }
 $('auto-list').onclick=e=>{const b=e.target.closest('[data-auto-id]'),st=autoSession();if(b&&st){const r=generated(st).rows.find(x=>x.id===b.dataset.autoId);if(r){editAuto(r,st);$('auto-edit').scrollIntoView({block:'start'})}}};
-for(const id of ['auto-role','auto-map-engr','auto-map-gear','auto-orb'])$(id).onchange=()=>{const st=autoSession();if(!st)return;st.supp.role=$('auto-role').value;st.supp.mapping={engravingConfirmed:$('auto-map-engr').checked,equipmentConfirmed:$('auto-map-gear').checked};$('orb').value=$('auto-orb').value;capture();save();render()};
+for(const id of ['auto-role','auto-map-engr','auto-orb'])$(id).onchange=()=>{const st=autoSession();if(!st)return;st.supp.role=$('auto-role').value;st.supp.mapping={engravingConfirmed:$('auto-map-engr').checked};$('orb').value=$('auto-orb').value;capture();save();render()};
 $('auto-ap-save').onclick=()=>{const st=autoSession();if(!st)return;st.supp.apBefore=Object.fromEntries([...$('auto-ap').querySelectorAll('input')].map(x=>[x.name,qty(x.value)]));render();toast('기본 공격력 인자를 적용했습니다')};
 loadRecord(current)

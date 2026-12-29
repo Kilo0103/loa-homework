@@ -27,17 +27,73 @@ const TYPE={
  'belt':'belt','허리띠':'belt','vambrace':'vambrace','완갑':'vambrace',
  'necklace':'necklace','목걸이':'necklace','earring':'earring','귀걸이':'earring',
  'ring':'ring','반지':'ring','bracelet':'bracelet','팔찌':'bracelet',
- 'sigil':'sigil','인장':'sigil','holyrelic':'relic','성물':'relic'
+ 'sigil':'sigil','인장':'sigil','holyrelic':'relic','relic':'relic','성물':'relic','보구':'relic'
 };
 const LABEL={weapon:'무기',helmet:'투구',shoulder:'견갑',chest:'상의',pants:'하의',gloves:'장갑',belt:'허리띠',vambrace:'완갑',necklace:'목걸이',earring:'귀걸이',ring:'반지',bracelet:'팔찌',sigil:'인장',relic:'성물'};
 const GRADE={rare:'rare',희귀:'rare',epic:'heroic',heroic:'heroic',영웅:'heroic',legendary:'legendary',전설:'legendary',relic:'relic',유물:'relic',ancient:'ancient',고대:'ancient'};
 const GEAR=new Set(['weapon','helmet','shoulder','chest','pants','gloves','belt','vambrace']);
 const ACCESSORY=new Set(['necklace','earring','ring','bracelet','sigil','relic']);
+const ENG_SLOT_COST=[[100,50000],[140,100000],[180,200000],[240,500000]];
 const ENG_OBS=new Set(['원한','타격의 대가','저주받은 인형','슈퍼 차지']);
 const roleOf=v=>v==='dealer'||v==='support'?v:null;
 function indexed(rows,kind,get){
  const counts=new Map();
  return rows.map((x,i)=>{const type=get(x),token=type||'unknown',n=(counts.get(token)||0)+1;counts.set(token,n);return {x,id:kind+':'+token+':'+n,index:i}})
+}
+// Only localized explicit labels in allowlisted Tooltip structured blocks are interpreted.
+function tooltipBlocks(raw){
+ let x=raw;if(typeof x==='string'){if(x.length>200000)return [];try{x=JSON.parse(x)}catch{return []}}
+ if(!x||typeof x!=='object'||Array.isArray(x))return [];
+ return Object.values(x).filter(v=>v&&typeof v==='object'&&['ItemTitle','ItemPartBox'].includes(v.type)&&v.value&&typeof v.value==='object')
+}
+function cleanLines(x){
+ if(typeof x!=='string')return [];
+ return x.replace(/<br\s*\/?\s*>/gi,'\n').replace(/<[^>]{0,300}>/g,'').replace(/&nbsp;|&#160;/gi,' ').split(/[\r\n]+/).map(t=>t.trim().replace(/\s+/g,' ')).filter(Boolean)
+}
+const distinct=(values)=>{const a=[...new Set(values.filter(x=>x!==null))];return a.length===1?a[0]:null};
+const matchInt=(lines,rx)=>{let vals=[];for(const l of lines){let m=l.match(rx);if(m)vals.push(int(m[1]))}return distinct(vals)};
+export function parseEquipmentTooltip(raw){
+ const blocks=tooltipBlocks(raw),titles=blocks.filter(b=>b.type==='ItemTitle').flatMap(b=>cleanLines(b.value.leftStr2));
+ const ilvl=distinct(titles.map(l=>{const m=l.match(/^아이템 레벨\s+([0-9,]+(?:\.[0-9]+)?)\s*\(티어\s+[1-5]\)$/);return m?nonneg(m[1]):null}));
+ const tier=distinct(titles.map(l=>{const m=l.match(/^아이템 레벨\s+[0-9,]+(?:\.[0-9]+)?\s*\(티어\s+([1-5])\)$/);return m?int(m[1]):null}));
+ const parts=blocks.filter(b=>b.type==='ItemPartBox'),labels=parts.flatMap(b=>cleanLines(b.value.Element_000));
+ const polish=range(matchInt(labels,/^\[연마\]\s*(\d+)\s*단계$/),0,5),honing=range(matchInt(labels,/^\[재련\]\s*(\d+)\s*단계$/),0,25),phase=range(matchInt(labels,/^\[마력 주입\]\s*위상\s*(\d+)\s*단계$/),0,11);
+ const basic=parts.filter(b=>cleanLines(b.value.Element_000).includes('기본 효과'));
+ const lines=basic.flatMap(b=>cleanLines(b.value.Element_001));
+ const stats={};for(const stat of ['힘','민첩','지능'])stats[stat]=matchInt(lines,new RegExp('^'+stat+'\\s*\\+\\s*([0-9,]+)$'));
+ const weaponAP=matchInt(lines,/^무기 공격력\s*\+\s*([0-9,]+)$/);
+ return {ilvl,tier,polish,honing,phase,basicKnown:basic.length===1&&lines.length>0,stats,weaponAP}
+}
+const EXPECTED_SLOTS={weapon:1,helmet:1,shoulder:1,chest:1,pants:1,gloves:1,belt:1,vambrace:1,necklace:1,earring:2,ring:2,bracelet:1,sigil:1,relic:1};
+const W_SLOTS=new Set(['weapon','vambrace','sigil','relic']);
+function derivedEquipment(equipment,profileStats){
+ const count=Object.fromEntries(Object.keys(EXPECTED_SLOTS).map(k=>[k,equipment.filter(e=>e.slot===k).length]));
+ const complete=Object.entries(EXPECTED_SLOTS).every(([k,n])=>count[k]===n);
+ const items=equipment.filter(e=>Object.hasOwn(EXPECTED_SLOTS,e.slot));
+ const armor=items.filter(e=>GEAR.has(e.slot)),acc=items.filter(e=>ACCESSORY.has(e.slot));
+ const average=a=>a.length===8&&a.every(e=>e.derived.ilvl!==null)?a.reduce((n,e)=>n+e.derived.ilvl,0)/8:null;
+ const profileMain=profileStats.filter(s=>['힘','민첩','지능'].includes(s.type)&&s.value>0);const mainType=profileMain.length===1?profileMain[0].type:null;
+ const mainValues=items.map(e=>{
+  if(!e.derived.basicKnown)return null;
+  const st=e.derived.stats,values=Object.values(st).filter(v=>v!==null);
+  if(mainType&&st[mainType]!==null)return st[mainType];
+  // Equal triplets declare the same stat for every class; choose once, not sum three attributes.
+  if(values.length===3&&values.every(v=>v===values[0]))return values[0];
+  // W-only basic-effect items contribute no main stat in that verified block.
+  if(!values.length&&W_SLOTS.has(e.slot)&&e.derived.weaponAP!==null)return 0;
+  return null
+ });
+ const wItems=items.filter(e=>W_SLOTS.has(e.slot));
+ const wUnexpected=items.some(e=>!W_SLOTS.has(e.slot)&&e.derived.weaponAP!==null);
+ const weaponAP=complete&&!wUnexpected&&wItems.length===4&&wItems.every(e=>e.derived.basicKnown&&e.derived.weaponAP!==null)?wItems.reduce((n,e)=>n+e.derived.weaponAP,0):null;
+ const mainStat=complete&&mainValues.every(v=>v!==null)?mainValues.reduce((a,b)=>a+b,0):null;
+ return {complete,equipmentCount:items.length,mainType,mainStat,weaponAP,gearAverage:average(armor),accessoryAverage:average(acc)}
+}
+function profileBaseAP(rawStats){
+ const matches=list(rawStats).filter(s=>['공격력','AttackPower'].includes(s.Type));
+ const numbers=matches.flatMap(s=>Array.isArray(s.Tooltip)?s.Tooltip.flatMap(t=>cleanLines(t)):cleanLines(s.Tooltip)).map(l=>{
+  const m=l.match(/^힘,\s*민첩,\s*지능과 무기 공격력을 기반으로 증가한 기본 공격력은\s+([0-9,]+)\s*입니다\.?$/);return m?int(m[1]):null
+ });return distinct(numbers)
 }
 export function normalizeArmory(raw,{asOf=new Date().toISOString(),q=null}={}){
  const aggregate=raw?.ArmoryProfile&&typeof raw.ArmoryProfile==='object';
@@ -46,7 +102,7 @@ export function normalizeArmory(raw,{asOf=new Date().toISOString(),q=null}={}){
  const base={name:text(p.CharacterName),job:text(p.CharacterClassName),server:text(p.ServerName),level:nonneg(p.ItemAvgLevel),p:nonneg(p.CombatPower),q:nonneg(q),orb:null};
  const equipment=indexed(list(raw?.ArmoryEquipment),'gear',x=>TYPE[key(x.Type)]||key(x.Type)).map(({x,id,index})=>({
   id,index,slot:TYPE[key(x.Type)]||null,apiType:text(x.Type),name:text(x.Name),grade: GRADE[key(x.Grade)]||null,apiGrade:text(x.Grade),
-  rawFields:{EnhanceLevel:int(x.EnhanceLevel),EnhanceTier:int(x.EnhanceTier),EnchantLevel:int(x.EnchantLevel)}
+  rawFields:{EnhanceLevel:int(x.EnhanceLevel),EnhanceTier:int(x.EnhanceTier),EnchantLevel:int(x.EnchantLevel)},derived:parseEquipmentTooltip(x.Tooltip)
  }));
  const engravings=indexed(list(raw?.ArmoryEngraving?.Effects),'engr',x=>text(x.Name)||'unknown').map(({x,id,index})=>({
   id,index,name:text(x.Name),grade:GRADE[key(x.Grade)]||null,apiGrade:text(x.Grade),rawFields:{Level:int(x.Level),EnhanceLevel:int(x.EnhanceLevel)}
@@ -55,7 +111,8 @@ export function normalizeArmory(raw,{asOf=new Date().toISOString(),q=null}={}){
  // Stats are displayed data only. Prowess is 기량, never reward power or raw main stat.
  const stats=list(p.Stats).map(s=>({type:text(s.Type),value:number(s.Value)}));
  // Ark Grid field interpretation is not assumed; basic slot count only until verified signatures.
- return {patch:PATCH,asOf,base,equipment,engravings,skills,stats,arkGridCount:Array.isArray(raw?.ArkGrid?.Slots)?raw.ArkGrid.Slots.length:null,
+ const derived={...derivedEquipment(equipment,stats),baseAP:profileBaseAP(p.Stats)};
+ return {patch:PATCH,asOf,base,equipment,engravings,skills,stats,derived,arkGridCount:Array.isArray(raw?.ArkGrid?.Slots)?raw.ArkGrid.Slots.length:null,
   present:{profile:true,equipment:Array.isArray(raw?.ArmoryEquipment),engravings:Array.isArray(raw?.ArmoryEngraving?.Effects),skills:Array.isArray(raw?.ArmorySkills),arkgrid:!!raw?.ArkGrid},source:PROVENANCE.schema};
 }
 export async function fetchArmory(name,personalKey,{fetcher=globalThis.fetch,signal}={}){
@@ -120,16 +177,18 @@ function ratioFromSupplement(s,global,role){
  return null
 }
 function levels(e,s,map){
- // Schema provides fields but not their complete semantics. Map only after explicit confirmation in actual payload.
- const polish=range(s?.polish,0,5)??(map?.equipmentConfirmed===true?range(e.rawFields.EnchantLevel,0,5):null);
- const honing=range(s?.honing,0,25)??(map?.equipmentConfirmed===true?range(e.rawFields.EnhanceLevel,0,25):null);
- const phase=range(s?.phase,0,11); // API phase field not specified in schema. Never infer from equipment.
+ // EnchantLevel is NOT polish. API values cannot replace explicit localized semantics.
+ const d=e.derived||{};
+ const polish=range(s?.polish,0,5)??range(d.polish,0,5);
+ const honing=range(s?.honing,0,25)??range(d.honing,0,25);
+ const phase=range(s?.phase,0,11)??range(d.phase,0,11);
  const xp=nonneg(s?.phaseXP);
- const tier=range(s?.tier,1,5); // EnhanceTier semantics not a proven item-tier mapping.
+ const tier=range(s?.tier,1,5)??range(d.tier,1,5);
  return {polish,honing,phase,xp,tier}
 }
 export function generateGrowth(snapshot,supplement={}){
  const base={...snapshot.base,orb:nonneg(supplement.orb)??snapshot.base.orb,q:nonneg(supplement.q)??snapshot.base.q};
+ supplement={...supplement,apBefore:{mainStat:snapshot.derived?.mainStat??null,weaponAP:snapshot.derived?.weaponAP??null,...supplement.apBefore}};
  const role=roleOf(supplement.role),maps=supplement.mapping||{},rows=[];
  // API-discovered active engraving names generate candidates even when levels are not resolved.
  for(const e of snapshot.engravings){
@@ -145,17 +204,17 @@ export function generateGrowth(snapshot,supplement={}){
     factor=engravingFactor(books,slot);r.factorScope='유물의 관측 계수 모형; 미검증 조합은 인게임 비교 권장'
   }
   if(factor===null)r.missing.push('현재 각인 전투력 효과 인자');else{r.oldFactor=factor;pFor(r,base,(factor+.0075)/factor)}
-  // 1→2 cost confirmed by public simulator, not every future slot level.
-  if(slot===1)r.cost=costTemplate({books:140,silver:100000});
+  // Relic slot 0→4 observed, marginal bound books/silver only. 4→7 not verified.
+  if(e.grade==='relic'&&slot!==null&&ENG_SLOT_COST[slot]){const [books,silver]=ENG_SLOT_COST[slot];r.cost=costTemplate({books,silver,eligible:'trade'})}
   if(s.costConfirmed===true)r.cost=verifiedCost(s.cost)||null;
-  if(r.cost){r.cost.eligible='trade';r.costSource=slot===1&&s.costConfirmed!==true?'12/29 공개 계산기 실측 (재료/실링)':'사용자 입력'}
+  if(r.cost){r.cost.eligible='trade';r.costSource=s.costConfirmed!==true?'12/29 공개 계산기 실측 (재료/실링)':'사용자 입력'}
   rows.push(finish(r));
  }
  for(const e of snapshot.equipment){
   if(!e.slot){rows.push(finish(row(e.id+':unknown','unknown',e.name||e.apiType||'미확인 장비',PROVENANCE.schema,{missing:['슬롯 종류 매핑']})));continue}
   const s=supplement.slots?.[e.id]||{},lv=levels(e,s,maps),label=LABEL[e.slot];
   if(lv.polish!==5){
-   const p=s.polishNext||{},r=row(e.id+':polish','polish',label+' 연마 '+(lv.polish===null?'다음 단계':lv.polish+'→'+(lv.polish+1)),PROVENANCE.relative,{slot:e.slot,current:lv.polish,next:lv.polish===null?null:lv.polish+1,ilvlDelta:5,group:e.id,kind:'polish'});
+   const p=s.polishNext||{},r=row(e.id+':polish','polish',label+' 연마 '+(lv.polish===null?'다음 단계':lv.polish+'→'+(lv.polish+1)),PROVENANCE.relative,{slot:e.slot,tier:lv.tier,current:lv.polish,next:lv.polish===null?null:lv.polish+1,ilvlDelta:5,group:e.id,kind:'polish'});
    if(lv.polish===null)r.missing.push('연마 단계 확인');
    // Only verified rare T4 helmet cost; no extrapolation to other slots/rarities.
    if(e.slot==='helmet'&&e.grade==='rare'&&lv.tier===4&&lv.polish!==null)
@@ -168,7 +227,7 @@ export function generateGrowth(snapshot,supplement={}){
    rows.push(finish(r));
   }
   if(GEAR.has(e.slot)&&lv.honing!==25){
-   const h=s.honingNext||{},r=row(e.id+':honing','honing',label+' 재련 '+(lv.honing===null?'다음 단계':lv.honing+'→'+(lv.honing+1)),PROVENANCE.relative,{slot:e.slot,current:lv.honing,next:lv.honing===null?null:lv.honing+1,group:e.id,kind:'honing'});
+   const h=s.honingNext||{},r=row(e.id+':honing','honing',label+' 재련 '+(lv.honing===null?'다음 단계':lv.honing+'→'+(lv.honing+1)),PROVENANCE.relative,{slot:e.slot,tier:lv.tier,current:lv.honing,next:lv.honing===null?null:lv.honing+1,group:e.id,kind:'honing'});
    if(lv.honing===null)r.missing.push('슬롯 재련 단계 확인');
    const ratio=ratioFromSupplement(h,supplement,role);if(ratio!==null)pFor(r,base,ratio);else r.missing.push('공격력 증가/증폭 산식 입력');
    if(h.costConfirmed===true)r.cost=verifiedCost(h.cost);
@@ -177,7 +236,7 @@ export function generateGrowth(snapshot,supplement={}){
    rows.push(finish(r))
   }
   if(ACCESSORY.has(e.slot)&&lv.phase!==11){
-   const p=s.phaseNext||{},r=row(e.id+':phase','phase',label+' 위상 '+(lv.phase===null?'단계 확인':lv.phase+'→'+(lv.phase+1)),PROVENANCE.phase,{slot:e.slot,phase:lv.phase,xp:lv.xp,group:e.id,kind:'phase'});
+   const p=s.phaseNext||{},r=row(e.id+':phase','phase',label+' 위상 '+(lv.phase===null?'단계 확인':lv.phase+'→'+(lv.phase+1)),PROVENANCE.phase,{slot:e.slot,tier:lv.tier,phase:lv.phase,xp:lv.xp,group:e.id,kind:'phase'});
    if(lv.phase===null)r.missing.push('현재 위상 명시 (API 연마 필드와 다름)');
    // First infusion observed per-slot examples; cost may be reused only if slot and conditions explicitly confirmed.
    if(p.firstCostConfirmed===true&&lv.phase===0&&['bracelet','relic'].includes(e.slot)){
