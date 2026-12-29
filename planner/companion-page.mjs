@@ -1,3 +1,4 @@
+import {renderSelection} from './companion-selection-ui.mjs';
 import {KEY,fresh,normalize} from './state.mjs';
 import {COMPANION_KEY,amount,loadCompanion,saveCompanion,newPlan,evaluateCompanion,rosterImpact} from './companion-core.mjs';
 import {stockMarkup,applyStock,goalsMarkup,applyGoals,fmt} from './companion-ui.mjs';
@@ -13,6 +14,7 @@ function save(){try{saveCompanion(localStorage,s);s=loadCompanion(localStorage);
 function rosterText(impact){return impact.known?'합계 '+(impact.complete?'':'(확인된 '+impact.known+'/'+impact.rows.length+'명만) ')+'+'+fmt(impact.total)+' P':'캐릭터 P 변화 미확인'}
 function render(){
  readBoard();const chars=board.characters.filter(c=>!c.archived),e=evaluateCompanion(s,chars);
+ renderSelection($('cp-selection-input'),$('cp-selection-output'),s.selection,v=>{s.selection=v;save()},notify);
  $('companion-stock').innerHTML=stockMarkup(s,true);
  $('companion-stock').querySelector('form').onsubmit=ev=>{ev.preventDefault();applyStock(s,new FormData(ev.target),true);save()};
  $('companion-goals').innerHTML=goalsMarkup(s);$('companion-goals').querySelector('form').onsubmit=ev=>{ev.preventDefault();applyGoals(s,new FormData(ev.target));save()};

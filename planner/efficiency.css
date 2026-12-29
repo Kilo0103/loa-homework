@@ -11,3 +11,5 @@
 #cm-result ul{padding-left:1.3rem}
 /* Author display rules must not override hidden tab/conditional-field semantics. */
 [data-panel][hidden],#cm-gear-fields[hidden],#target-field[hidden]{display:none!important}
+.cp-choice-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+#cp-selection-form{display:grid;gap:10px}#cp-selection-form details h3{font-size:14px;margin:10px 0 6px}#cp-selection-output{display:grid;gap:8px}

@@ -1,3 +1,4 @@
+import {freshSelection,normalizeSelection} from './companion-selection-core.mjs';
 export const COMPANION_KEY='loa-companion-v1';
 export const MILESTONES=[1,25,50,75,100,125,150];
 const COSTS=[[207526,40],[669560,85],[1108746,150],[1522512,225],[2175347,375],[3087170,375]];
@@ -9,14 +10,14 @@ const txt=v=>typeof v==='string'?v.trim().slice(0,120):'';
 const level=v=>{const n=whole(v);return n>=1&&n<=150?n:null};
 const grade=v=>['heroic','legendary','other'].includes(v)?v:'other';
 export function newPlan(id){return {id,name:'',grade:'other',current:null,target:null,confirmed:false,apConfirmed:false,apOld:null,apNew:null,selected:false,combatRole:'unknown',combatNote:'',exploreNote:''}}
-export function freshCompanion(){return {version:1,stock:{growth:0,awakening:0},forecast:{enabled:false,growth:0,awakening:0,source:''},plans:[],operands:{},goals:{},note:'',expedition:{stage:null,target:null,note:''}}}
+export function freshCompanion(){return {version:1,stock:{growth:0,awakening:0},forecast:{enabled:false,growth:0,awakening:0,source:''},plans:[],operands:{},goals:{},note:'',expedition:{stage:null,target:null,note:''},selection:freshSelection()}}
 export function normalizeCompanion(raw){
  const s=freshCompanion();if(raw?.version!==1)return s;
  for(const k of ['growth','awakening']){s.stock[k]=whole(raw.stock?.[k])??0;s.forecast[k]=whole(raw.forecast?.[k])??0}
  s.forecast.enabled=raw.forecast?.enabled===true;s.forecast.source=txt(raw.forecast?.source);s.note=txt(raw.note);
  const seen=new Set();s.plans=(Array.isArray(raw.plans)?raw.plans:[]).slice(0,40).filter(p=>p&&txt(p.id)&&!seen.has(p.id)&&seen.add(p.id)).map(p=>({id:txt(p.id),name:txt(p.name),grade:grade(p.grade),current:level(p.current),target:level(p.target),confirmed:p.confirmed===true,apConfirmed:p.apConfirmed===true,apOld:amount(p.apOld),apNew:amount(p.apNew),selected:p.selected===true,combatRole:['dealer','support','none'].includes(p.combatRole)?p.combatRole:'unknown',combatNote:txt(p.combatNote),exploreNote:txt(p.exploreNote)}));
  if(raw.operands&&typeof raw.operands==='object')for(const [id,x] of Object.entries(raw.operands).slice(0,100))if(txt(id)&&x&&typeof x==='object')Object.defineProperty(s.operands,txt(id),{value:{p:amount(x.p),orb:amount(x.orb),baseRate:amount(x.baseRate),confirmed:x.confirmed===true},enumerable:true,writable:true,configurable:true});
- for(const [k] of GOALS)s.goals[k]=raw.goals?.[k]===true;s.expedition={stage:whole(raw.expedition?.stage),target:whole(raw.expedition?.target),note:txt(raw.expedition?.note)};return s
+ for(const [k] of GOALS)s.goals[k]=raw.goals?.[k]===true;s.expedition={stage:whole(raw.expedition?.stage),target:whole(raw.expedition?.target),note:txt(raw.expedition?.note)};s.selection=normalizeSelection(raw.selection);return s
 }
 export function loadCompanion(storage){try{return normalizeCompanion(JSON.parse(storage.getItem(COMPANION_KEY)||'null'))}catch{return freshCompanion()}}
 export function saveCompanion(storage,s){storage.setItem(COMPANION_KEY,JSON.stringify(normalizeCompanion(s)))}

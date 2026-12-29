@@ -1,0 +1,18 @@
+import {makeBackup,parseBackup,restoreBackup} from './backup.mjs';import {fresh as freshBoard} from './state.mjs';
+import assert from 'node:assert/strict';import {COMPANIONS,freshSelection,normalizeSelection,recommendSelection} from './companion-selection-core.mjs';import {freshCompanion,normalizeCompanion} from './companion-core.mjs';
+assert.equal(COMPANIONS.length,40);assert.equal(new Set(COMPANIONS.map(x=>x.name)).size,40);assert.equal(COMPANIONS.filter(x=>['dealer','support'].includes(x.role)).length,11);assert.equal(COMPANIONS.filter(x=>x.role==='support').length,2);
+const s={...freshSelection(),owned:['아델','아르노'],offers:['에아달린','라하르트','아델','유클리드'],ownedConfirmed:true,offersConfirmed:true,playerRole:'dealer',team:['아델','아르노'],goal:'healing'};
+let r=recommendSelection(s);assert.deepEqual(r.leaders,['에아달린']);assert.equal(r.rows.find(x=>x.name==='아델').type,'duplicate');assert(!r.rows.some(x=>x.name==='니나브'));assert.equal(r.rows.find(x=>x.name==='유클리드').tier,'원정대 운영');assert.equal(r.rows.find(x=>x.name==='에아달린').team.length,3);
+r=recommendSelection({...s,goal:'stagger'});assert.deepEqual(r.leaders,['라하르트']);r=recommendSelection({...s,goal:'counter'});assert.deepEqual(r.leaders,['라하르트']);
+r=recommendSelection({...s,playerRole:'support',goal:'balanced'});assert.equal(r.leaders[0],'라하르트');r=recommendSelection({...s,playerRole:'support',goal:'healing'});assert.equal(r.leaders[0],'에아달린');assert(r.rows[0].reason.includes('공격 지원 효과 제외'));
+r=recommendSelection({...s,goal:'element',element:'성'});assert(r.leaders.includes('에아달린'));assert.equal(recommendSelection({...s,goal:'element',element:''}).rows.length,0);
+r=recommendSelection({...s,owned:['니나브','티엔','아자키엘'],team:['니나브','티엔','아자키엘'],offers:['에아달린','라하르트'],goal:'region'});assert.equal(r.leaders.length,0);assert(r.rows.every(x=>x.team.filter(n=>['에아달린','아자키엘'].includes(n)).length<=1));
+r=recommendSelection({...s,owned:['에아달린','아자키엘'],team:['에아달린','아자키엘']});assert.equal(r.rows.length,0);
+r=recommendSelection({...s,goal:'research'});assert.deepEqual(r.leaders,['유클리드']);
+r=recommendSelection({...s,goal:'collection'});assert.deepEqual(new Set(r.leaders),new Set(['에아달린','라하르트','유클리드']));
+r=recommendSelection({...s,custom:['새 이름'],offers:['새 이름'],goal:'collection'});assert.equal(r.rows[0].type,'unknown');assert.equal(r.leaders.length,0);
+r=recommendSelection({...s,duplicates:{아델:{amount:40,binding:'specific',confirmed:true}}});assert.deepEqual(r.rows.find(x=>x.type==='duplicate').duplicate,{amount:40,binding:'specific',confirmed:true});
+assert.equal(recommendSelection({...s,ownedConfirmed:false}).rows.length,0);assert.equal(recommendSelection({...s,offersConfirmed:false}).rows.length,0);assert.equal(recommendSelection({...s,playerRole:'unknown'}).rows.length,0);
+const old={...freshCompanion()};delete old.selection;assert.deepEqual(normalizeCompanion(old).selection,freshSelection());const stored=normalizeCompanion({...old,selection:s});assert.deepEqual(stored.selection.owned,s.owned);assert.deepEqual(stored.stock,old.stock);
+const backing=new Map([['loa-companion-v1',JSON.stringify(stored)]]),storage={getItem:k=>backing.get(k)??null,setItem:(k,v)=>backing.set(k,v),removeItem:k=>backing.delete(k)};const backup=makeBackup(freshBoard(),storage);assert.deepEqual(backup.companion.selection.owned,s.owned);restoreBackup(storage,parseBackup(backup));assert.deepEqual(JSON.parse(storage.getItem('loa-companion-v1')).selection.offers,s.offers);
+console.log('PASS selection: catalog 40/11, real offers only, confirmed ownership, party legality, healing/stagger/counter, player role/element/region, unknowns, duplicate actual quantities, no universal score, previous state migration');
