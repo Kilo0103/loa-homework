@@ -1,0 +1,30 @@
+name: Planner dashboard smoke
+on:
+  push:
+    branches: [main, 'qa/dashboard-smoke-*']
+    paths: ['planner/**', '.github/workflows/dashboard-smoke.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install test-only browser
+        run: |
+          npm install --no-save --no-package-lock playwright@1.52.0
+          npx playwright install --with-deps chromium
+      - name: Unit and browser smoke tests
+        run: |
+          for test in planner/*.test.mjs; do node "$test" || exit; done
+          export CHROMIUM_PATH="$(node -e 'console.log(require("playwright").chromium.executablePath())')"
+          node planner/browser-test.cjs
+          node planner/roster.browser-test.cjs
+          node planner/lookup-api.browser-test.cjs

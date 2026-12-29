@@ -4,7 +4,7 @@ try{await new Promise(r=>setTimeout(r,500));browser=await chromium.launch({execu
 for(const width of [1280,390,320]){
  const page=await browser.newPage({viewport:{width,height:860}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://127.0.0.1:8772/planner/');
- await page.getByRole('button',{name:'+ 캐릭터',exact:true}).click();await page.locator('#add-form [data-field=name]').fill('동료 계산');await page.locator('#add-form [data-field=level]').fill('1710');await page.locator('#add-form [data-field=power]').fill('1000');await page.locator('#add-form [data-field=story]').check();await page.locator('#add-form button[type=submit]').click();await page.getByRole('button',{name:'닫기',exact:true}).click();
+ await page.getByRole('button',{name:'+ 캐릭터',exact:true}).click();await page.locator('#add-form [data-field=name]').fill('동료 계산');await page.locator('#add-form [data-field=level]').fill('1710');await page.locator('#add-form [data-field=power]').fill('1000');await page.locator('#add-form [data-field=story]').check();await page.locator('#add-form button[type=submit]').click();await page.locator('#back-detail').click();await page.locator('.companion-disclosure>summary').click();
  await page.locator('#companion-summary [name=growth]').fill('8770861');await page.locator('#companion-summary [name=awakening]').fill('1250');await page.locator('#companion-summary form button').click();
  const boardBefore=await page.evaluate(()=>localStorage.getItem('loa-planner-v2'));
  await page.getByRole('link',{name:'동료 효율표',exact:true}).click();assert.equal(await page.locator('#companion-stock [name=growth]').inputValue(),'8770861');
@@ -16,7 +16,7 @@ for(const width of [1280,390,320]){
  await page.locator('#companion-goals [name=recruit]').check();await page.locator('#companion-goals [name=stage]').fill('400');await page.locator('#companion-goals [name=target]').fill('500');await page.locator('#companion-goals form button').click();
  await page.reload();assert.equal(await page.locator('#companion-goals [name=recruit]').isChecked(),true);assert.equal(await page.locator('#companion-goals [name=stage]').inputValue(),'400');assert.equal(await page.locator('#cp-plans [name=combatNote]').inputValue(),'실제 태그 메모');
  assert.equal(await page.evaluate(()=>localStorage.getItem('loa-planner-v2')),boardBefore);assert.equal(await page.locator('a[href^="http"]').count(),0);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);assert.deepEqual(errors,[]);
- await page.getByRole('link',{name:'숙제 현황',exact:true}).click();await page.locator('#companion-summary').getByText('계획 1명 · 내실 체크 1/',{exact:false}).waitFor();assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+ await page.getByRole('link',{name:'숙제 현황',exact:true}).click();await page.locator('.companion-disclosure>summary').click();await page.locator('#companion-summary').getByText('계획 1명 · 내실 체크 1/',{exact:false}).waitFor();assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
  await page.getByRole('link',{name:'성장 효율',exact:true}).click();assert.equal(await page.locator('#cp-plans').count(),0);assert.equal(await page.getByRole('link',{name:'동료 효율표',exact:true}).count(),1);assert.deepEqual(errors,[]);
  await page.close();console.log('PASS companion '+width+'px: shared dashboard stock, milestones, manual P factors, goals, reload, unchanged original state, no solver insertion/overflow/errors');
 }

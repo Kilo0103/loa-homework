@@ -4,7 +4,7 @@ const {chromium}=require('playwright');const assert=require('node:assert/strict'
  for(const width of [1280,390,320]){
   const page=await browser.newPage({viewport:{width,height:860}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto('http://127.0.0.1:8766/planner/');await page.getByRole('button',{name:'+ 캐릭터',exact:true}).click();
-  await page.locator('#add-form [data-field=name]').fill('테스트 입력');await page.locator('#add-form [data-field=level]').fill('1710');await page.locator('#add-form [data-field=power]').fill('1099.95');await page.locator('#add-form [data-field=rewardPower]').fill('1099.95');await page.locator('#add-form [data-field=story]').check();await page.locator('#add-form button[type=submit]').click();await page.getByRole('button',{name:'닫기',exact:true}).click();
+  await page.locator('#add-form [data-field=name]').fill('테스트 입력');await page.locator('#add-form [data-field=level]').fill('1710');await page.locator('#add-form [data-field=power]').fill('1099.95');await page.locator('#add-form [data-field=rewardPower]').fill('1099.95');await page.locator('#add-form [data-field=story]').check();await page.locator('#add-form button[type=submit]').click();await page.locator('#back-detail').click();
   await page.getByRole('link',{name:'성장 효율',exact:true}).click();await page.locator('#character').selectOption({label:'테스트 입력'});assert.equal(await page.locator('#p').inputValue(),'1099.95');
   await page.locator('#target-mode').selectOption('p');await page.locator('#target').fill('1100');await page.locator('#target').blur();
   await page.getByRole('button',{name:'희귀 투구 비용 입력'}).click();await page.locator('[name=deltaP]').fill('1.29');

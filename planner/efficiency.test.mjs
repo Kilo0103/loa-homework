@@ -26,3 +26,5 @@ const limited=singleAnalysis(low,{...lowp,tradeBudget:3530,materials:emptyInvent
 assert.equal(solve(low,lowp,[phase],{mode:'max'}).maxVerifiedP,low.p);
 assert.equal(solve(low,lowp,[helmet,bracelet],{mode:'max'}).maxVerifiedP,low.p+2.99);
 console.log('PASS: engraving formula, resource state, B-first/topup/holdback, rare-specific gear, phase/expected/ceiling, Q manual and finite maximum; unknown not free');
+
+const selected={id:'A',level:1700,story:true,gold:true,weekly:Array.from({length:3},()=>({active:true,kind:'raid',gold:true,done:0,target:1,reward:{boundGold:100,circulatingGold:100,source:'test'}}))};assert.equal(projectedRoutes({characters:[selected]},'A').unknown,3);assert.equal(projectedRoutes({characters:[selected]},'A').fixed,0);selected.weekly.pop();assert.equal(projectedRoutes({characters:[selected]},'A').fixed,200);
