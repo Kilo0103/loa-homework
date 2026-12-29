@@ -13,6 +13,14 @@
 </section>
 <nav class="subnav" aria-label="성장 효율 하위 기능"><button data-tab="growth" aria-current="page">성장 · 시뮬레이터</button><button data-tab="daily">일일</button><button data-tab="weekly">주간 · 더보기</button><button data-tab="compass">황금 나침반</button><button data-tab="hell">지옥</button><button data-tab="naraka">나락</button></nav>
 <div id="growth" data-panel="growth">
+<section class="card compact" id="auto-growth"><h2>캐릭터 자동 성장 후보</h2>
+<p id="auto-status" role="status">공식 캐릭터를 조회하면 장비, 각인, 보석, 아크 그리드의 다음 후보를 발견합니다.</p>
+<div id="auto-controls" hidden><p class="task-meta">조회된 원시 데이터의 단계 의미와 비용·효과를 확인한 후보만 효율표 및 보상 비교에 사용합니다. 보주 가산점 0은 실제 없을 때만 입력하세요.</p>
+<div class="fields"><label>역할<select id="auto-role"><option value="">확인 필요</option><option value="dealer">딜러</option><option value="support">서포터</option></select></label><label>보주 가산점 O<input id="auto-orb" type="number" min="0" step="any" placeholder="없으면 0"></label></div>
+<div class="checks"><label><input id="auto-map-engr" type="checkbox">각인 API Level=비법서 단계, EnhanceLevel=슬롯 단계 확인</label><label><input id="auto-map-gear" type="checkbox">장비 EnchantLevel=연마, EnhanceLevel=재련 확인</label></div>
+<details><summary>기본 공격력 상대식 입력 (선택)</summary><div id="auto-ap" class="fields"></div><p class="task-meta">캐릭터의 원본 주스탯, 무기 공격력과 실제 배율을 확인한 경우만 입력합니다. 1.08은 8% 증가 배율입니다.</p><button id="auto-ap-save">기본 공격력 입력 적용</button></details>
+<div id="auto-list" class="result-list"></div>
+<div id="auto-edit" hidden></div></div></section>
  <div class="eff-grid">
   <section class="card compact"><h2>목표 · 보유 자산</h2><div class="fields">
   <label>성장 목표<select id="target-mode"><option value="max">최대 (검증된 후보 범위)</option><option value="p">목표 전투력 P</option><option value="q">다음 보상 전투력 Q</option></select></label>

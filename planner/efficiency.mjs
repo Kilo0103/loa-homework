@@ -1,3 +1,4 @@
+import {fetchArmory,generateGrowth,asSolverRaw} from './growth-generator.mjs';
 import {updateRewardUI} from './reward-ui.mjs';
 import {KEY,fresh,normalize} from './state.mjs';
 import {MATERIALS,emptyInventory,qty,nextQ,buildCandidate,singleAnalysis,solve,projectedRoutes} from './efficiency-core.mjs';
@@ -11,6 +12,7 @@ let current=all.selected==='manual'||board.characters.some(c=>c.id===all.selecte
 function newRecord(id){const r=defaults(),c=board.characters.find(x=>x.id===id);if(c)r.base={...r.base,name:c.name,job:c.job,level:c.level,p:c.power,q:c.rewardPower};return r}
 function validRecord(x,id){const r=newRecord(id);if(!x||typeof x!=='object')return r;r.base={...r.base,...(x.base||{})};r.settings={...r.settings,...(x.settings||{})};r.materials={...r.materials,...(x.materials||{})};r.actions=Array.isArray(x.actions)?x.actions.filter(a=>a&&typeof a.id==='string').slice(0,40):[];return r}
 function save(){try{all.records[current]=rec;all.selected=current;localStorage.setItem(STORE,JSON.stringify(all));return true}catch{toast('저장 실패 · 브라우저 저장공간을 확인하세요');return false}}
+const sessions=new Map();let inspected=null;
 let timer;function toast(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,3200)}
 function loadRecord(id){rec=validRecord(all.records[id],id);for(const k of baseKeys)$(k).value=rec.base[k]??'';const s=rec.settings;
  $('target-mode').value=s.targetMode||'max';$('target').value=s.target??'';$('trade').value=s.tradeBudget??'';$('bound').value=s.bound??'';$('topup-on').checked=s.topupOn===true;$('topup-cap').value=s.topupCap??0;$('reserve-on').checked=s.reserveOn===true;$('reserve').value=s.reserve??0;$('tickets').value=s.tickets??0;$('instant-count').value=s.instantCount??0;$('instant-cost').value=s.instantCost??'';$('weekly-on').checked=s.weeklyOn===true;$('manual-income').value=s.manualIncome??0;$('forecast-material-on').checked=s.forecastMaterialOn===true;
@@ -39,7 +41,7 @@ function renderForecast(){
  e.innerHTML=lines.join('<br>');
 }
 function resultRow(raw,br,r){
- const remove='<button type="button" data-remove="'+h(raw.id)+'" class="small">삭제</button><button type="button" data-lock="'+h(raw.id)+'" class="small">'+(raw.locked?'잠금 해제':'잠금')+'</button>';
+ const remove=raw.id.startsWith('auto:')?'<small>자동 후보</small><button type="button" data-lock="'+h(raw.id)+'" class="small">'+(raw.locked?'잠금 해제':'잠금')+'</button>':'<button type="button" data-remove="'+h(raw.id)+'" class="small">삭제</button><button type="button" data-lock="'+h(raw.id)+'" class="small">'+(raw.locked?'잠금 해제':'잠금')+'</button>';
  if(!br.ok)return '<article class="result-row"><div class="rowline"><h3>'+h(raw.name||'후보')+'</h3><div>'+remove+'</div></div><span class="bad">'+h(br.reason)+'</span></article>';
  const a=br.action,dp=a.deltaP;
  let text='';
@@ -54,7 +56,7 @@ function resultRow(raw,br,r){
  return '<article class="result-row"><div class="rowline"><h3>'+h(a.name)+'</h3><div>'+remove+'</div></div><b class="'+(dp>=0?'success':'bad')+'">'+(dp>=0?'+':'')+fmt(dp)+' P → '+fmt(rec.base.p+dp)+'</b><small>Q 변화 '+(a.deltaQ==null?'미확인':fmt(a.deltaQ))+' · '+h(a.basis)+'</small>'+text+'</article>';
 }
 function render(){
- renderQ();renderForecast();const p=prefs(),built=rec.actions.map(raw=>{const b=buildCandidate(raw,rec.base);return {raw,b,r:b.ok?singleAnalysis(rec.base,p,b.action):{ok:false}}});
+ renderQ();renderForecast();const auto=renderAuto(),raws=[...rec.actions,...auto],p=prefs(),built=raws.map(raw=>{const b=buildCandidate(raw,rec.base);return {raw,b,r:b.ok?singleAnalysis(rec.base,p,b.action):{ok:false}}});
  const sort=$('sort').value;built.sort((x,y)=>{const v=row=>{if(!row.b.ok)return sort==='power'?-Infinity:Infinity;if(sort==='power')return row.b.action.deltaP;const k=sort==='trade'?'g':'b';return row.r.state?.[k]??row.r.conditionalSpend?.[k]??Infinity};return sort==='power'?v(y)-v(x):v(x)-v(y)});
  $('action-results').innerHTML=built.length?'<div class="result-list">'+built.map(x=>resultRow(x.raw,x.b,x.r)).join('')+'</div>':'<div class="empty"><p>등록된 성장 후보가 없습니다. 현재 캐릭터의 성장 변화를 추가하세요.</p></div>';
  const actions=built.filter(x=>x.b.ok).map(x=>x.b.action),mode=rec.settings.targetMode,qt=nextQ(rec.base.q),target=mode==='q'?qt.next:rec.settings.target;
@@ -66,13 +68,13 @@ function render(){
   out='<p class="task-meta">'+h(res.note)+(res.truncated?' · 탐색 한도 도달':'')+' · '+fmt(res.states)+' 상태</p>';
   if(mode==='max')out+='<p>입력·지원 후보 범위의 최대 전투력: <strong>'+fmt(res.maxVerifiedP)+'</strong> (전체 게임 최대 미확정)</p>';
   if(!res.routes.length)out+='<p class="notice">현재 입력과 확인된 후보 안에서 목표 달성 경로가 없습니다. 다른 성장·재료를 확인하세요.</p>';
-  else out+='<div class="result-list">'+res.routes.map(s=>'<article class="result-row"><b>'+fmt(s.p)+' P'+(s.q==null?' · Q 미확인':' · Q '+fmt(s.q))+'</b><p>'+h(s.path.map(id=>rec.actions.find(x=>x.id===id)?.name||id).join(' → ')||'현재 상태')+'</p>'+columns(s)+(s.approx?'<small>직접 입력 값 사용 · 게임에서 최종 확인</small>':'')+'</article>').join('')+'</div>';
+  else out+='<div class="result-list">'+res.routes.map(s=>'<article class="result-row"><b>'+fmt(s.p)+' P'+(s.q==null?' · Q 미확인':' · Q '+fmt(s.q))+'</b><p>'+h(s.path.map(id=>raws.find(x=>x.id===id)?.name||id).join(' → ')||'현재 상태')+'</p>'+columns(s)+(s.approx?'<small>직접 입력 값 사용 · 게임에서 최종 확인</small>':'')+'</article>').join('')+'</div>';
  }}
  $('routes').innerHTML=out;
- renderRewards()
+ renderRewards(raws)
 }
-function renderRewards(){
- updateRewardUI({current,characterIds:board.characters.length?board.characters.map(c=>c.id):[current],base:rec.base,settings:rec.settings,prefs:prefs(),actions:rec.actions});
+function renderRewards(actions){
+ updateRewardUI({current,characterIds:board.characters.length?board.characters.map(c=>c.id):[current],base:rec.base,settings:rec.settings,prefs:prefs(),actions});
  const c=board.characters.find(x=>x.id===current);
  const projected=projectedRoutes(board,current);$('weekly-summary').textContent=!projected.eligible?'숙제판 캐릭터 또는 콘텐츠 개방 조건을 먼저 확인하세요.': '미완료 주간 경로 예상: 귀속 '+fmt(projected.fixed)+' G · 유통 '+fmt(projected.trade||0)+' G · 더보기 '+fmt(projected.chestCost||0)+' G · 미확인 '+fmt(projected.unknown||0)+'건. 실제 수령 전 예상치.';
  for(const key of ['daily','weekly']){$(key+'-rows').innerHTML=c?.[key]?.length?'<div class="result-list">'+c[key].filter(x=>x.active).map(t=>'<article class="result-row"><h3>'+h(t.name)+'</h3><small>완료 '+t.done+'/'+t.target+' · 귀속 '+fmt(t.reward?.boundGold)+'G · 유통 '+fmt(t.reward?.circulatingGold)+'G · 더보기 '+fmt(t.reward?.chestCost)+'G</small></article>').join('')+'</div>':'<div class="notice">숙제 현황에서 캐릭터별 실제 콘텐츠를 먼저 선택하세요.</div>'}
@@ -90,18 +92,69 @@ $('import-assets').onclick=()=>{for(const input of $('holdings').querySelectorAl
 $('candidate').onsubmit=e=>{e.preventDefault();capture();const f=new FormData(e.target),raw=Object.fromEntries(f);for(const key of ['required','combine','locked','costConfirmed'])raw[key]=f.has(key);raw.id=cuid();raw.baseP=rec.base.p;raw.baseName=rec.base.name;if(!raw.name.trim())return toast('행동 이름을 입력하세요');if(!raw.costConfirmed)return toast('비용을 확인했거나 미확정으로 남길지 확인하세요');rec.actions.push(raw);save();e.target.reset();$('orb').value=rec.base.orb??'';render();toast('후보를 추가했습니다')};
 $('polish-example').onclick=()=>{let f=$('candidate').elements;f.kind.value='polish';f.name.value='희귀 투구 연마 다음 단계';f.direct.value=0;f.market.value=0;f.silver.value=1500;f.books.value=0;f.material.value='미연마 희귀 투구';f.amount.value=1;f.required.checked=true;f.basis.value='희귀 투구 동일 미연마 1개+실링1500 공개 실측; 실제 조건 확인';f.deltaP.value='';};
 $('phase-example').onclick=()=>{let f=$('candidate').elements;f.kind.value='phase';f.name.value='팔찌 위상 0→1';f.phaseStage.value=0;f.phaseXP.value=0;f.direct.value=1000;f.market.value=0;f.books.value=0;f.silver.value=0;f.material.value='장신구 마력핵';f.amount.value=10;f.required.checked=false;f.unitPrice.value='';f.basis.value='팔찌 위상0→1 비용 실측; 실제 초기 상태 확인';f.deltaP.value='';};
-$('action-results').onclick=e=>{const b=e.target.closest('[data-remove],[data-lock]');if(!b)return;const id=b.dataset.remove||b.dataset.lock;if(b.dataset.remove)rec.actions=rec.actions.filter(a=>a.id!==id);else{const a=rec.actions.find(a=>a.id===id);if(a)a.locked=!a.locked}capture();save();render()};
+$('action-results').onclick=e=>{const b=e.target.closest('[data-remove],[data-lock]');if(!b)return;const id=b.dataset.remove||b.dataset.lock;if(b.dataset.remove)rec.actions=rec.actions.filter(a=>a.id!==id);else if(id.startsWith('auto:')){const st=sessions.get(current);if(st){st.locks.has(id)?st.locks.delete(id):st.locks.add(id)}}else{const a=rec.actions.find(a=>a.id===id);if(a)a.locked=!a.locked}capture();save();render()};
 $('sort').onchange=render;document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x===b?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));document.querySelectorAll('[data-panel]').forEach(x=>x.hidden=x.dataset.panel!==b.dataset.tab)});
 for(const id of ['name','job','level','p','q','orb','target-mode','target','trade','bound','topup-on','topup-cap','reserve-on','reserve','tickets','instant-count','instant-cost','weekly-on','manual-income','forecast-material-on'])$(id).addEventListener('change',()=>{capture();save();render()});
 $('holdings').onchange=()=>{capture();save();render()};
 $('lookup').onclick=async()=>{
  const key=$('api-key').value.trim().replace(/^bearer\s+/i,''),name=$('name').value.trim();$('api-key').value='';if(!key||!name){$('lookup-status').textContent='닉네임과 개인 API 키를 입력하세요.';return}
- $('lookup').disabled=true;$('lookup-status').textContent='공식 프로필 조회 중…';$('lookup-info').textContent='';
- try{const r=await fetch('https://developer-lostark.game.onstove.com/armories/characters/'+encodeURIComponent(name)+'/profiles',{headers:{Accept:'application/json',Authorization:'bearer '+key},signal:AbortSignal.timeout(15000)});
- if(!r.ok)throw Error('HTTP '+r.status);
- const data=await r.json();if(!data?.CharacterName)throw Error('프로필 응답 없음');
- capture();rec.base.name=String(data.CharacterName);rec.base.job=String(data.CharacterClassName||'');rec.base.level=qty(String(data.ItemAvgLevel??'').replaceAll(',',''));rec.base.p=qty(String(data.CombatPower??'').replaceAll(',',''));rec.base.q=null;rec.base.orb=null;loadFields();save();render();$('lookup-status').textContent='공식 프로필 조회 성공 · Q와 보주 가산점은 직접 입력';
- $('lookup-info').textContent='조회: '+new Date().toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})+' KST · '+String(data.ServerName||'')+' · 기존 숙제판 데이터는 변경하지 않았습니다.';
- }catch(e){$('lookup-status').textContent='조회 실패: '+(/^HTTP \d+$/.test(e.message)?e.message:'네트워크 또는 응답 오류')+' · 수동 입력을 이용하세요.'}finally{$('lookup').disabled=false}
+ $('lookup').disabled=true;$('lookup-status').textContent='공식 캐릭터 장비·각인 조회 중…';$('lookup-info').textContent='';
+ const owner=current;
+ try{const snapshot=await fetchArmory(name,key,{signal:AbortSignal.timeout(15000)});
+ if(current!==owner||$('name').value.trim()!==name){$('lookup-status').textContent='선택 캐릭터 변경 · 이전 조회는 반영하지 않았습니다.';return}
+ capture();
+ rec.base={...rec.base,name:snapshot.base.name,job:snapshot.base.job||'',level:snapshot.base.level,p:snapshot.base.p,q:null,orb:null};
+ sessions.set(current,{snapshot,supp:{role:null,mapping:{},engravings:{},slots:{},apBefore:{}},locks:new Set()});inspected=null;
+ loadFields();save();render();$('lookup-status').textContent='공식 프로필 조회 성공 · 장비/각인 성장 후보에서 확인하세요. Q와 보주 가산점은 직접 입력';
+ $('lookup-info').textContent='조회: '+new Date().toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})+' KST · '+String(snapshot.base.server||'')+' · 기존 숙제판 데이터는 변경하지 않았습니다.';
+ }catch(e){$('lookup-status').textContent='조회 실패: '+(/^공식 API HTTP \d+$/.test(e.message)?e.message:'네트워크 또는 응답 오류')+' · 수동 입력을 이용하세요.'}finally{$('lookup').disabled=false}
 };
+
+const apNames={mainStat:'원본 주스탯',weaponAP:'무기 공격력',statMultiplier:'주스탯 배율',fixedAP:'고정 공격력',basicMultiplier:'기본 공격력 배율',honingMultiplier:'재련 배율',chaosAP:'혼돈 공격력 가산',gridMultiplier:'그리드 공격력 배율'};
+const inp=(key,label,value='',min=0)=>'<label>'+h(label)+'<input name="'+h(key)+'" type="number" step="any" '+(min===null?'':'min="'+min+'"')+' value="'+h(value??'')+'"></label>';
+const check=(key,label,value)=>'<label><input type="checkbox" name="'+key+'" '+(value?'checked':'')+'>'+h(label)+'</label>';
+function autoSession(){const st=sessions.get(current);return st&&st.snapshot.base.name===rec.base.name&&st.snapshot.base.p===rec.base.p?st:null}
+function generated(st){return generateGrowth(st.snapshot,{...st.supp,orb:rec.base.orb,q:rec.base.q})}
+function rawLabel(r,st){const x=st.snapshot.engravings.find(v=>v.id===r.group)||st.snapshot.equipment.find(v=>v.id===r.group);return x?[x.apiGrade,x.name,...Object.entries(x.rawFields).map(([k,v])=>k+' '+(v??'미확인'))].filter(Boolean).join(' · '):''}
+function renderAuto(){
+ const st=autoSession();$('auto-controls').hidden=!st;
+ if(!st){$('auto-status').textContent=sessions.has(current)?'프로필 변경됨 · 다시 공식 조회해야 자동 후보를 계산할 수 있습니다.':'공식 캐릭터를 조회하면 장비, 각인, 보석, 아크 그리드의 다음 후보를 발견합니다. (조회 세션 내)';return []}
+ $('auto-role').value=st.supp.role||'';$('auto-orb').value=rec.base.orb??'';$('auto-map-engr').checked=!!st.supp.mapping.engravingConfirmed;$('auto-map-gear').checked=!!st.supp.mapping.equipmentConfirmed;
+ const g=generated(st);
+ $('auto-status').textContent='조회 발견 '+g.rows.length+'개 · 계산 가능 '+g.ready.length+'개 · 추가 확인 '+g.unresolved.length+'개 · '+g.coverage;
+ $('auto-ap').innerHTML=Object.entries(apNames).map(([k,v])=>inp(k,v,st.supp.apBefore[k])).join('');
+ $('auto-list').innerHTML=g.rows.length?g.rows.map(r=>'<article class="result-row"><div class="rowline"><h3>'+h(r.title)+'</h3><button type="button" data-auto-id="'+h(r.id)+'">확인 · 설정</button></div><b class="'+(r.status==='ready'?'success':'bad')+'">'+(r.status==='ready'?'계산 가능':r.status==='conditional'?'조건부 · 경로 제외':'확인 필요')+'</b> · '+(r.deltaP==null?'P 미확인':fmt(r.deltaP)+' P')+'<small>'+h(r.missing.join(' · '))+'</small><small>'+h(rawLabel(r,st))+'</small></article>').join(''):'<p class="notice">장비/각인 상세 필드가 반환되지 않았거나 추가 후보가 없습니다. 수동 후보를 사용하세요.</p>';
+ if(inspected&&g.rows.some(r=>r.id===inspected))editAuto(g.rows.find(r=>r.id===inspected),st);else $('auto-edit').hidden=true;
+ return g.ready.map(r=>asSolverRaw(r,g.base)).filter(Boolean).map(x=>({...x,locked:st.locks.has(x.id)}))
+}
+function editAuto(r,st){
+ inspected=r.id;const box=$('auto-edit');box.hidden=false;
+ let fields='',checks='',sub=r.family==='engraving'?st.supp.engravings[r.group]||{}:st.supp.slots[r.group]||{},next=sub;
+ if(r.family==='engraving'){fields+=inp('bookRank','비법서 단계 (0~4)',sub.bookRank??r.bookRank)+inp('slotLevel','슬롯 단계 (0~6)',sub.slotLevel??r.slot)+inp('oldFactor','현재 개별 각인 전투력 계수',sub.oldFactor??r.oldFactor)}
+ else if(['polish','honing','phase'].includes(r.family)){
+  next=sub[r.family+'Next']||{};fields+=inp('tier','장비 티어',sub.tier);
+  if(r.family==='phase'){fields+=inp('phase','현재 위상',sub.phase??r.phase)+inp('phaseXP','현재 XP',sub.phaseXP??r.xp);checks+=check('retainsStoredOptions','기존 저장 효과 유지 확인',next.retainsStoredOptions)}
+  else fields+=inp(r.family,'현재 단계',sub[r.family]??r.current);
+  fields+=inp('oldEffect','현재 상대 인자',next.oldEffect)+inp('newEffect','다음 상대 인자',next.newEffect);
+  fields+=Object.entries(apNames).map(([k,v])=>inp('d_'+k,v+' 변화량',next.apDelta?.[k],null)).join('');
+  checks+=check('effectVerified','실제 변경 효과 및 상대식 확인',next.effectVerified);
+  if(r.family==='polish')checks+=check('randomOption','무작위 신규 연마 옵션 포함',next.randomOption);
+  if(r.family==='phase'&&['bracelet','relic'].includes(r.slot))checks+=check('firstCostConfirmed','첫 주입 비용 조건 일치',next.firstCostConfirmed);
+ }else{box.innerHTML='<p class="notice">'+h(r.title)+' · 현재 자동 효과/비용 테이블 미확정. 직접 후보 입력을 이용하세요.</p>';return}
+ const c=next.cost||{},materialOptions='<option value="">없음</option>'+MATERIALS.filter(x=>!['실링','각인 비법서'].includes(x)).map(x=>'<option '+(c.material===x?'selected':'')+'>'+h(x)+'</option>').join('');
+ fields+=inp('direct','직접 골드',c.direct)+inp('market','시장 골드',c.market)+inp('books','비법서',c.books)+inp('silver','실링',c.silver)+'<label>소모 재료<select name="material">'+materialOptions+'</select></label>'+inp('amount','수량',c.amount)+inp('unitPrice','재료 단가',c.unitPrice)+'<label>결제 유형<select name="eligible">'+[['unknown','확인 필요'],['bound','귀속 우선'],['trade','유통 전용']].map(([k,v])=>'<option value="'+k+'" '+(c.eligible===k?'selected':'')+'>'+v+'</option>').join('')+'</select></label>';
+ checks+=check('required','재료 구매 대체 불가',c.required)+check('costConfirmed','입력한 비용과 결제 조건 확인 (비용 0은 0 입력)',next.costConfirmed);
+ box.innerHTML='<form id="auto-form"><h3>'+h(r.title)+'</h3><p class="task-meta">'+h(rawLabel(r,st))+'</p><small class="task-meta">효과/비용 미확인 값은 빈칸으로 남기세요. AP 변화량은 위 기본 공격력 입력과 함께 사용하며 1회 비용은 확률형 단계에만 적용합니다.</small><div class="fields">'+fields+'</div><div class="checks">'+checks+'</div><button class="primary">확인한 조건 적용</button></form>';
+ $('auto-form').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),n=k=>qty(f.get(k)),signed=k=>f.get(k)==null||String(f.get(k)).trim()===''?null:Number(f.get(k)),cost={direct:n('direct'),market:n('market'),books:n('books'),silver:n('silver'),material:f.get('material'),amount:n('amount'),unitPrice:n('unitPrice'),eligible:f.get('eligible'),required:f.has('required')};
+ const verified=f.has('costConfirmed')&&['direct','market','books','silver','amount'].every(k=>cost[k]!==null);
+ if(f.has('costConfirmed')&&!verified){toast('비용 확인: 골드·실링·비법서·수량(없으면 0)을 입력하세요');return}
+ const settings={cost,costConfirmed:verified};
+ if(r.family==='engraving')st.supp.engravings[r.group]={...sub,...settings,bookRank:n('bookRank'),slotLevel:n('slotLevel'),oldFactor:n('oldFactor')};
+ else {const apDelta=Object.fromEntries(Object.keys(apNames).map(k=>[k,signed('d_'+k)]).filter(([,v])=>v!==null&&Number.isFinite(v)));
+ st.supp.slots[r.group]={...sub,tier:n('tier'),[r.family]:n(r.family),...(r.family==='phase'?{phaseXP:n('phaseXP')}:{}) ,[r.family+'Next']:{...settings,oldEffect:n('oldEffect'),newEffect:n('newEffect'),apDelta:Object.keys(apDelta).length?apDelta:null,effectVerified:f.has('effectVerified'),randomOption:f.has('randomOption'),retainsStoredOptions:f.has('retainsStoredOptions'),firstCostConfirmed:f.has('firstCostConfirmed'),unitPrice:cost.unitPrice,eligible:cost.eligible,useOwnedOnly:cost.required}}}
+ inspected=null;render();toast('자동 후보 조건을 적용했습니다. 조회 세션에서 계산합니다.')};
+}
+$('auto-list').onclick=e=>{const b=e.target.closest('[data-auto-id]'),st=autoSession();if(b&&st){const r=generated(st).rows.find(x=>x.id===b.dataset.autoId);if(r){editAuto(r,st);$('auto-edit').scrollIntoView({block:'start'})}}};
+for(const id of ['auto-role','auto-map-engr','auto-map-gear','auto-orb'])$(id).onchange=()=>{const st=autoSession();if(!st)return;st.supp.role=$('auto-role').value;st.supp.mapping={engravingConfirmed:$('auto-map-engr').checked,equipmentConfirmed:$('auto-map-gear').checked};$('orb').value=$('auto-orb').value;capture();save();render()};
+$('auto-ap-save').onclick=()=>{const st=autoSession();if(!st)return;st.supp.apBefore=Object.fromEntries([...$('auto-ap').querySelectorAll('input')].map(x=>[x.name,qty(x.value)]));render();toast('기본 공격력 인자를 적용했습니다')};
 loadRecord(current)
