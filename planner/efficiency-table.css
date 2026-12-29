@@ -161,3 +161,10 @@
 @media(max-width:360px){.efficiency-page .route-steps{grid-template-columns:1fr}.efficiency-page .combat-summary dd{font-size:17px}}
 
 .efficiency-page .dashboard-context{padding:10px 12px;gap:5px}.efficiency-page .dashboard-context h3{font-size:14px;font-weight:700}.efficiency-page .dashboard-context a,.efficiency-page .dashboard-context small{font-size:12px}.efficiency-page .dashboard-context summary{font-size:12px;min-height:36px}.efficiency-page .dashboard-context ul{font-size:12px;padding-left:18px;margin:3px 0;overflow-wrap:anywhere}.efficiency-page .dashboard-context b{font-size:13px}
+
+/* The landing slot wraps the form; keep intrinsic field widths inside the viewport. */
+.efficiency-page[data-view=landing] .character-search{grid-template-columns:minmax(0,1fr);width:100%;min-width:0}
+.efficiency-page #landing-search-slot,.efficiency-page .lookup-form,.efficiency-page .lookup-options,.efficiency-page .personal-key{min-width:0;max-width:100%}
+.efficiency-page .lookup-form #lookup-name{width:0;min-width:0}
+.efficiency-page .personal-key summary{overflow-wrap:anywhere;white-space:normal}
+@media(max-width:360px){.efficiency-page .lookup-form #lookup{min-width:62px;padding-inline:10px}}
