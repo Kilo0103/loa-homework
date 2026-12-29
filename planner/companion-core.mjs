@@ -27,12 +27,13 @@ export function saveCompanion(storage,s){storage.setItem(COMPANION_KEY,JSON.stri
 // Prior unscoped records remain intact. A known single-server owner can continue using the legacy fields.
 const ownerFor=(all,board)=>Object.hasOwn(all,'legacyServer')?all.legacyServer:board?.resourceOwner??null;
 export function loadCompanionFor(storage,board,key){
- const all=loadCompanion(storage),owner=ownerFor(all,board);if(key===null||key===owner)return normalizeCompanion(all,false);
+ const all=loadCompanion(storage),owner=ownerFor(all,board);if(key===owner||key===null&&owner===null)return normalizeCompanion(all,false);
  return normalizeCompanion(all.serverScopes?.find(x=>x.server===key)?.data,false)
 }
 export function saveCompanionFor(storage,board,key,data){
  let all=loadCompanion(storage),owner=ownerFor(all,board);const next=normalizeCompanion(data,false);
- if(key===null||key===owner){all={...all,...next}}
+ if(key===owner||key===null&&owner===null){all={...all,...next}}
+ else if(key===null){throw Error('서버 범위를 먼저 선택하세요.')}
  else{all.serverScopes=[...(all.serverScopes||[]).filter(x=>x.server!==key),{server:key,data:next}]}
  if(owner!==null||board?.resourcesAmbiguous)all.legacyServer=owner;
  saveCompanion(storage,all)

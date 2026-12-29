@@ -3,15 +3,16 @@ import {KEY,fresh,normalize,serverGroups,serverCharacters,serverLabel} from './s
 import {COMPANION_KEY,amount,loadCompanionFor,saveCompanionFor,newPlan,evaluateCompanion,rosterImpact} from './companion-core.mjs';
 import {stockMarkup,applyStock,goalsMarkup,applyGoals,fmt} from './companion-ui.mjs';
 const $=id=>document.getElementById(id),h=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
-let board=fresh(),scope=null,s,timer;
+let board=fresh(),scope=null,s,timer,allDisabled=false;
 const openPlans=new Set();
 function readBoard(){try{board=normalize(JSON.parse(localStorage.getItem(KEY)||'null'))}catch{board=fresh()}}
-function scopeChoices(initial=false){const groups=serverGroups(board).filter(g=>g.enabled),keys=groups.map(g=>g.key);
+function scopeChoices(initial=false){const allGroups=serverGroups(board),groups=allGroups.filter(g=>g.enabled),keys=groups.map(g=>g.key);allDisabled=allGroups.length>0&&groups.length===0;for(const section of document.querySelectorAll('main>.card.compact'))if(!section.querySelector('#cp-server'))section.hidden=allDisabled;
  if(initial||scope!==null&&!keys.includes(scope))scope=groups[0]?.key??null;
  const opts=[...groups.map(g=>[g.key,serverLabel(g.key)]),...(board.resourceOwner===null||!groups.length?[[null,'서버 미지정 · 기존 기록']]:[])];
  if(scope===null&&!opts.some(x=>x[0]===null))scope=groups[0]?.key??null;
  $('cp-server').innerHTML=opts.map(([key,label])=>'<option value="'+h(JSON.stringify(key))+'" '+(key===scope?'selected':'')+'>'+h(label)+'</option>').join('');
- $('cp-server-note').textContent=scope===null?'기존 서버 미지정 기록입니다. 다른 서버 보유량이나 전투력과 합산하지 않습니다.':'선택한 서버의 보유량·동료 목표·캐릭터 효과만 계산합니다.';
+ $('cp-server').disabled=allDisabled;
+ $('cp-server-note').textContent=allDisabled?'모든 서버 원정대가 꺼져 있습니다. 숙제 현황에서 사용할 서버를 켜세요.':scope===null?'기존 서버 미지정 기록입니다. 다른 서버 보유량이나 전투력과 합산하지 않습니다.':'선택한 서버의 보유량·동료 목표·캐릭터 효과만 계산합니다.';
 }
 readBoard();scopeChoices(true);s=loadCompanionFor(localStorage,board,scope);
 const input=(name,label,v,step='any',max='')=>'<label>'+h(label)+'<input type="number" name="'+name+'" step="'+step+'" min="0" '+(max?'max="'+max+'"':'')+' value="'+h(v)+'"></label>';
@@ -22,6 +23,7 @@ function notify(t){$('cp-toast').textContent=t;$('cp-toast').hidden=false;clearT
 function save(){try{saveCompanionFor(localStorage,board,scope,s);s=loadCompanionFor(localStorage,board,scope);render();notify('저장했습니다. 게임 재화는 변경하지 않았습니다.')}catch{notify('저장 실패')}}
 function rosterText(impact){return impact.known?'합계 '+(impact.complete?'':'(확인된 '+impact.known+'/'+impact.rows.length+'명만) ')+'+'+fmt(impact.total)+' P':'캐릭터 P 변화 미확인'}
 function render(){
+ if(allDisabled)return;
  for(const d of $('cp-plans').querySelectorAll('[data-plan-edit]')){if(d.open)openPlans.add(d.dataset.planEdit);else openPlans.delete(d.dataset.planEdit)}
  const chars=scope===null?[]:serverCharacters(board,scope),e=evaluateCompanion(s,chars);
  renderSelection($('cp-selection-input'),$('cp-selection-output'),s.selection,v=>{s.selection=v;save()},notify);
