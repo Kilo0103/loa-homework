@@ -1,5 +1,6 @@
 import {compassSlots,compassGearGrade,compassCutProgress,rewardBundle,compareActualOffers,creditOptimizerPrefs,commissionGold,forecastLedger,externalActualBundle,frontierGemForecast} from './compass-rewards.mjs';
-import {buildCandidate,solve,nextQ,qty,MATERIALS} from './efficiency-core.mjs';
+import {buildCandidate,nextQ,qty,MATERIALS} from './efficiency-core.mjs';
+import {solveCumulativeRoutes} from './growth-ranking.mjs';
 const $=id=>document.getElementById(id), h=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x])),fmt=v=>v==null?'미확인':Number(v).toLocaleString('ko-KR',{maximumFractionDigits:2});
 const label={weapon:'무기',gauntlet:'완갑',head:'투구',chest:'상의',legs:'하의',shoulder:'견갑',gloves:'장갑',belt:'허리띠',seal:'인장',relic:'성물',necklace:'목걸이',earring:'귀걸이',ring:'반지',bracelet:'팔찌',boundGold:'캐릭터 귀속 골드',arkGridGem:'아크 그리드 젬',relicManaCore:'보구 마력핵',accessoryManaCore:'장신구 마력핵',gem:'1레벨 광휘의 보석',relicEngravingBag:'유물 각인서 랜덤 주머니',cardPack:'카드 팩',engravingManual:'각인 비법서',silver:'실링',fusion:'루멘테르 융화재료'};
 const charTypes=Object.keys(label).slice(0,18), rosterTypes=['gem','relicEngravingBag','cardPack','engravingManual','silver','fusion'];
@@ -62,7 +63,7 @@ function evalBundle(bundle){
  if(Object.values(bundle.boundGold||{}).some(n=>n>0)&&!r.prefs.boundEntered)return {error:'성장 탭에 현재 캐릭터 귀속 골드 잔액을 먼저 입력하세요. 0도 명시해야 합니다.',pending:bundle.unresolved||[]};
  const x=creditOptimizerPrefs(r.prefs,bundle,{charId:active,assetMap});
  // Do not convert gem / unknown gear actual drop into speculative P.
- const result=solve(r.base,x.prefs,r.actions,{mode:r.mode,target:r.target,maxStates:1200,maxDepth:8});
+ const result=solveCumulativeRoutes(r.base,x.prefs,r.actions,{mode:r.mode,target:r.target,maxStates:1200,maxDepth:8});
  if(result.error)return {error:result.error,pending:x.pending};
  const paths=result.routes||[],path=paths[0];
  return {result,paths,feasible:paths.length>0,requiredCirculating:path?.g,requiredBound:path?.b,credited:x.credited,pending:x.pending,mode:r.mode,nActions:r.actions.length};
@@ -132,7 +133,7 @@ function gemForecast(){
  const f=record.frontierStage=qty($('wk-frontier').value);store();
  const current=frontierGemForecast([f]);
  const ids=snapshot.characterIds||[active];
- const result=frontierGemForecast(ids.map(id=>id===active?f:saved[id]?.frontierStage??null));
+ const result=frontierGemForecast(ids.map(id=>id===active?f:saved[id]?.frontierStage??snapshot.frontierByCharacter?.[id]??null));
  $('wk-gems').innerHTML='<div class="result-stats"><span>선택 캐릭터 '+fmt(current.unknown?null:current.units)+'개</span><span>같은 서버 확인된 단계 합계 '+fmt(result.units)+'개</span><span>미입력 '+fmt(result.unknown)+'캐릭터</span></div><p>1레벨 광휘 보석 기준 · 가디언 프론티어에서 해당 주 최고 완료 단계 한 종, 점검 우편 수령 예정. 황금 나침반/월드 보스/기타 확률 보상은 여기에 미포함. 거래 가능 여부를 실제 수령 시 확인하고 재고에 반영하세요.</p>';
 }
 function setup(){
@@ -171,7 +172,7 @@ export function updateRewardUI(s){
   active=s.current;activeRoster=s.rosterKey??null;
   const found=saved[active]||{};record={...found,compass:{...defaultCompass(),...(found.compass?.scope==='roster'?{...readRosterCompass(),scope:'roster'}:found.compass||{})},ledger:{...defaultLedger(),...(found.ledger||{})}};
   if(!Array.isArray(record.compass.offers))record.compass.offers=[];
-  renderCompassInputs();renderLedger();$('wk-frontier').value=record.frontierStage??'';message('wk-gems','최고 완료 단계를 입력하세요.');for(const p of ['hell','naraka'])message(p+'-result','');
+  renderCompassInputs();renderLedger();$('wk-frontier').value=record.frontierStage??s.frontierByCharacter?.[active]??'';message('wk-gems',record.frontierStage==null&&s.frontierByCharacter?.[active]!=null?'같은 서버 숙제판에 등록한 단계를 초기 표시했습니다. 실제 최고 완료 단계와 다르면 수정하세요.':'최고 완료 단계를 입력하세요.');for(const p of ['hell','naraka'])message(p+'-result','');
  }else {
   // Preserve input state; invalidate previous plan results when the underlying simulator changes.
   $('cm-result').innerHTML=''; message('dl-result','성장 설정이 변경되었습니다. 다시 계산하세요.');

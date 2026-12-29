@@ -1,13 +1,13 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101820"><title>LOA · 스펙업 효율</title><script src="./theme.js"></script><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./efficiency.css"><link rel="stylesheet" href="./subpages.css"><link rel="stylesheet" href="./theme.css"></head>
-<body class="subpage efficiency-page" data-view="landing"><header class="header"><div class="wrap head"><div><a class="brand" href="../">LOA<span> / </span>원정대</a><p>스펙업 계산 · 2부</p></div><a class="header-link" href="./">숙제 현황</a></div></header>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101820"><title>LOA · 스펙업 효율</title><script src="./theme.js"></script><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./efficiency.css"><link rel="stylesheet" href="./subpages.css"><link rel="stylesheet" href="./efficiency-table.css"><link rel="stylesheet" href="./theme.css"></head>
+<body class="subpage efficiency-page" data-view="landing"><header class="header"><div class="wrap head"><div><a class="brand" href="../">LOA<span> / </span>원정대</a><p>스펙업 계산 · 2부</p></div><div id="header-search-slot" hidden></div></div></header>
 <main class="wrap"><nav class="nav" aria-label="기능"><a href="./">숙제 현황</a><a href="efficiency.html" aria-current="page">성장 효율</a><a href="companion.html">동료 효율표</a><a href="inner.html">내실 관리</a></nav>
 <section id="character-search" class="character-search" aria-label="캐릭터 검색">
  <div class="search-intro"><h1>스펙업 효율</h1><p>캐릭터를 조회하고 성장에 필요한 비용과 보상을 비교하세요.</p></div>
- <form id="lookup-form" class="lookup-form">
+ <div id="landing-search-slot"><form id="lookup-form" class="lookup-form">
   <label class="sr-only" for="lookup-name">캐릭터 닉네임</label>
   <input id="lookup-name" maxlength="80" placeholder="캐릭터 닉네임을 입력하세요" autocomplete="off" enterkeyhint="search">
   <button id="lookup" class="primary" type="submit">조회</button>
- </form>
+ </form></div>
  <div class="lookup-options"><label class="search-roster"><span class="sr-only">숙제판 캐릭터</span><select id="character"></select></label><button id="manual-start" class="text-button" type="button">직접 계산</button></div>
  <details class="personal-key"><summary>공식 API로 캐릭터 조회 (공용 또는 개인 키)</summary><p>개인 키 없이 공용 조회합니다. 개인 키를 선택하면 공식 API로만 전송하고 저장하지 않습니다.</p><label class="field-label">개인 API 키<input id="api-key" type="password" autocomplete="off" placeholder="선택 사항" aria-label="개인 API 키"></label></details>
  <div id="lookup-status" role="status"></div><p id="lookup-info" class="task-meta"></p>
@@ -15,17 +15,17 @@
 <div id="eff-workspace" hidden>
  <section class="profile-banner" aria-label="조회된 캐릭터">
   <div class="profile-heading"><p class="eyebrow">스펙업 효율</p><h1 id="profile-title" tabindex="-1">직접 계산</h1><p id="profile-meta"></p></div>
-  <dl class="profile-metrics"><div><dt>현재 전투력 P</dt><dd id="profile-p">—</dd></div><div><dt>보상 전투력 Q</dt><dd id="profile-q">—</dd></div><div><dt>아이템 레벨</dt><dd id="profile-level">—</dd></div></dl>
+  <dl class="profile-metrics combat-summary"><div><dt>현재 전투력 P</dt><dd id="profile-p">—</dd></div><div class="projected-stat"><dt>경로 예상 전투력 P</dt><dd id="profile-projected">—</dd></div><div><dt>성장 변화량</dt><dd id="profile-delta">—</dd><small id="profile-delta-percent"></small></div><div><dt>보상 전투력 Q (수동)</dt><dd id="profile-q">—</dd></div><div><dt>아이템 레벨</dt><dd id="profile-level">—</dd></div></dl>
   <details id="profile-edit"><summary>캐릭터 정보 · 직접 수정</summary>
    <div class="fields"><label>닉네임<input id="name" maxlength="80" placeholder="캐릭터명"></label><label>직업<input id="job" maxlength="80"></label><label>아이템 레벨<input id="level" type="number" step=".01" min="0"></label>
    <label>현재 전투력 P<input id="p" type="number" step=".01" min="0" placeholder="직접 입력 또는 조회"></label><label>현재 보상 전투력 Q (수동)<input id="q" type="number" step=".01" min="0" placeholder="게임 전투력 툴팁"></label></div>
    <div class="form-actions"><button id="save-profile" class="primary">입력 상태 저장</button><button id="from-dashboard">숙제판 스탯 가져오기</button></div>
   </details>
-  <div id="q-status" class="profile-q-status"></div>
+  <div id="q-status" class="profile-q-status"></div><details id="q-cut-reference" class="q-cut-reference"><summary>보상 Q 단계 기준 보기 (P와 별개)</summary><div id="q-cut-strip" class="q-cut-strip"></div></details>
  </section>
 <nav class="subnav" aria-label="성장 효율 하위 기능"><button data-tab="growth" aria-current="page">성장 · 시뮬레이터</button><button data-tab="daily">일일</button><button data-tab="weekly">주간 · 더보기</button><button data-tab="compass">황금 나침반</button><button data-tab="hell">지옥</button><button data-tab="naraka">나락</button></nav>
 <div id="growth" data-panel="growth">
-<div class="growth-layout"><div><section class="card compact goal-card"><h2>목표 · 보유 자산</h2><div class="fields">
+<div class="growth-layout growth-workbench"><aside class="growth-sidebar" aria-label="계산 조건"><section id="dashboard-context" class="card compact dashboard-context" aria-label="숙제 현황판 조건"></section><section class="card compact goal-card"><h2>목표 · 보유 자산</h2><div class="fields">
   <label>성장 목표<select id="target-mode"><option value="max">최대 (검증된 후보 범위)</option><option value="p">목표 전투력 P</option><option value="q">다음 보상 전투력 Q</option></select></label>
   <label id="target-field" hidden>목표 전투력<input id="target" type="number" step=".01" min="0"></label>
   <label>유통 골드 사용 한도<input id="trade" type="number" step="1" min="0" placeholder="미입력 = 제한 없이 계산"></label><label>선택 캐릭터 귀속 골드<input id="bound" type="number" step="1" min="0" placeholder="미입력 = 유통 기준"></label></div>
@@ -34,16 +34,16 @@
    <div class="checks"><label><input id="topup-on" type="checkbox">귀속 부족 시 유통 보충</label><label><input id="reserve-on" type="checkbox">즉시 파견 예비비 확보</label><label><input id="weekly-on" type="checkbox">주간 고정 수입 전망</label><label><input id="forecast-material-on" type="checkbox">미래 재료·보석 전망 표시</label></div>
    <div class="fields"><label>유통 보충 한도<input id="topup-cap" type="number" min="0" step="1"></label><label>즉시 파견용 귀속 예비비<input id="reserve" type="number" min="0" step="1"></label><label>즉시 완료권 보유<input id="tickets" type="number" min="0" step="1"></label><label>예정 즉시 파견 수<input id="instant-count" type="number" min="0" step="1"></label><label>파견 1회 귀속 비용<input id="instant-cost" type="number" min="0" step="1" placeholder="실제 비용"></label><label>추가 수동 주간 귀속 수입<input id="manual-income" type="number" min="0" step="1"></label></div>
    <p class="task-meta">현재 예산과 주간 예정 수입은 분리됩니다. 즉시 완료권 먼저, 귀속 예비비를 침범하는 성장 제외. 파견 비용은 인게임 기준으로 직접 입력.</p>
-   <div class="form-actions"><button id="import-assets">숙제판의 공용 재료 값 가져오기</button></div><div class="fields" id="holdings"></div></details>
+   </details><details id="material-prices"><summary>보유 재료 · 개당 시세</summary><p class="task-meta">이 캐릭터/서버에서 직접 입력한 단가입니다. 빈칸은 미확인, 0은 실제 무상 가격에만 사용하세요. 후보별 직접 입력 단가가 우선합니다.</p><div class="form-actions"><button id="import-assets">같은 서버 숙제판 재료 가져오기</button></div><div class="material-grid" id="holdings"></div></details>
   <button class="primary" id="save-settings">계산 설정 저장</button><div id="forecast" class="notice" hidden></div>
-  </section></div><div class="growth-main"><section class="card compact route-card"><h2>목표 성장 경로</h2><p class="task-meta">후보군 내 결정적·서로 독립적으로 확인된 행동만 조합합니다. 최저가/최대 전투력은 입력 후보 및 탐색 범위 내이며 전체 게임에 대한 보장이 아닙니다.</p><div id="routes"></div></section><section class="card compact efficiency-results"><div class="rowline"><h2>성장 효율표</h2><label>정렬 <select id="sort"><option value="power">전투력 증가</option><option value="trade">유통 골드 소모</option><option value="bound">귀속 골드 소모</option></select></label></div><div id="action-results"></div></section></div></div>
-<section class="card compact" id="auto-growth"><h2>캐릭터 자동 성장 후보</h2>
+  </section></aside><div class="growth-main"><section class="card compact route-card"><div class="rowline"><h2>추천 성장 경로</h2><span id="route-status" class="task-meta"></span></div><p class="task-meta">후보군 내 결정적·서로 독립적으로 확인된 행동만 조합합니다. 최저가/최대 전투력은 입력 후보 및 탐색 범위 내이며 전체 게임에 대한 보장이 아닙니다.</p><div id="routes"></div></section><section class="card compact efficiency-results ranked-card"><div class="rank-toolbar"><div><h2>성장 효율표</h2><p id="rank-summary" class="task-meta" role="status"></p></div><label class="rank-sort">정렬 <select id="sort"><option value="efficiency">1%당 골드</option><option value="per100k">10만 G당 전투력</option><option value="power">전투력 증가</option><option value="cost">총 골드</option><option value="trade">유통 골드 소모</option><option value="bound">귀속 골드 소모</option></select></label></div><div id="rank-filters" class="rank-filters" role="group" aria-label="성장 종류"></div><p class="rank-guide">빈칸은 미확인입니다. 비용 비교와 실제 보유량으로 제한한 추천 경로는 별도이며, 귀속·유통 골드 가치는 임의 환산하지 않습니다.</p><div id="action-results"></div></section></div></div>
+<section class="card compact" id="auto-growth"><h2>조회 데이터 · 조건 검수</h2>
 <p id="auto-status" role="status">공식 캐릭터를 조회하면 장비, 각인, 보석, 아크 그리드의 다음 후보를 발견합니다.</p>
-<div id="auto-controls" hidden><p class="task-meta">조회된 원시 데이터의 단계 의미와 비용·효과를 확인한 후보만 효율표 및 보상 비교에 사용합니다. 보주 가산점 0은 실제 없을 때만 입력하세요.</p>
+<div id="auto-controls" hidden><details id="auto-condition-disclosure"><summary>자동 후보의 추가 확인 조건</summary><p class="task-meta">조회된 원시 데이터의 단계 의미와 비용·효과를 확인한 후보만 효율표 및 보상 비교에 사용합니다. 보주 가산점 0은 실제 없을 때만 입력하세요.</p>
 <div class="fields"><label>역할<select id="auto-role"><option value="">확인 필요</option><option value="dealer">딜러</option><option value="support">서포터</option></select></label><label>보주 가산점 O (없음 확인 시 0)<input id="auto-orb" type="number" min="0" step="any" placeholder="없으면 0"></label></div>
 <div class="checks"><label><input id="auto-map-engr" type="checkbox">각인 API 자동 단계 매핑 (12/29 실제/공개 교차검증 표본: Level=비법서, EnhanceLevel=슬롯). 다르면 해제 후 수정</label></div>
 <details><summary>기본 공격력 상대식 입력 (선택)</summary><div id="auto-ap" class="fields"></div><p class="task-meta">공식 툴팁에서 완전한 16슬롯 주스탯/무기 공격력 합계를 확인하면 자동 기입합니다. 나머지 배율은 실제 확인한 경우만 입력합니다. 1.08은 8% 증가 배율입니다.</p><button id="auto-ap-save">기본 공격력 입력 적용</button></details>
-<div id="auto-derived" class="notice"></div><div id="auto-relative" class="notice"></div><details id="auto-list-disclosure"><summary>조회한 성장 후보 전체 보기</summary><div id="auto-list" class="result-list"></div></details>
+<div id="auto-relative" class="notice"></div></details><div id="auto-derived" class="rank-muted task-meta"></div><details id="auto-list-disclosure"><summary>원시 후보 정보 · 조건 편집</summary><div id="auto-list" class="result-list"></div></details>
 <div id="auto-edit" hidden></div></div></section><section class="card compact manual-card"><details id="manual-candidate"><summary>성장 후보 직접 입력</summary><p>자기 캐릭터의 변화를 직접 입력하거나 검증된 상대식을 이용하세요. 미확인 계수와 비용은 순위에 포함하지 않습니다.</p>
   <form id="candidate"><div class="fields"><label>행동 종류<select name="kind" id="kind"><option value="manual">직접 변화량</option><option value="engraving">각인 슬롯 +1 (상대식)</option><option value="phase">마력 위상 +1 (확률식)</option><option value="polish">장비 연마 (직접 전투력)</option></select></label>
   <label>행동 이름<input name="name" required maxlength="100" placeholder="예: 투구 연마 0→1"></label>

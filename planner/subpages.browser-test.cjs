@@ -79,9 +79,9 @@ async function image(page,name){await page.screenshot({path:path.join(screenshot
    }
    await page.locator('#profile-edit summary').click();await page.locator('#q').fill('1100');await page.locator('#q').blur();
    await page.locator('#manual-candidate summary').click();await page.locator('[name=kind]').selectOption('manual');await page.locator('#candidate [name=name]').fill('검수용 수동 후보');await page.locator('[name=deltaP]').fill('10');await page.locator('[name=costConfirmed]').check();await page.locator('#add-action').click();
-   await page.locator('#action-results').getByText('검수용 수동 후보',{exact:true}).waitFor();
+   await page.locator('#action-results .rank-main').getByText('검수용 수동 후보',{exact:true}).waitFor();
    await assertLayout(page,'manual expanded '+width);
-   await page.reload();assert.equal(await page.locator('#eff-workspace').isVisible(),true);assert.equal(await page.locator('#profile-title').textContent(),name);await page.locator('#action-results').getByText('검수용 수동 후보',{exact:true}).waitFor();
+   await page.reload();assert.equal(await page.locator('#eff-workspace').isVisible(),true);assert.equal(await page.locator('#profile-title').textContent(),name);await page.locator('#action-results .rank-main').getByText('검수용 수동 후보',{exact:true}).waitFor();
    await page.getByRole('link',{name:'동료 효율표',exact:true}).click();
    assert.equal(await page.locator('#cp-combat-catalog').getAttribute('open'),null);
    assert.equal(await page.locator('#cp-char-details').getAttribute('open'),null);

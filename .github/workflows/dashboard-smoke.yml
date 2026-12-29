@@ -32,6 +32,7 @@ jobs:
           node planner/roster.browser-test.cjs
           node planner/lookup-api.browser-test.cjs
           node planner/subpages.browser-test.cjs
+          node planner/efficiency-table.browser-test.cjs
           node planner/efficiency.browser-test.cjs
           node planner/growth-generator.browser-test.cjs
           node planner/reward.browser-test.cjs
