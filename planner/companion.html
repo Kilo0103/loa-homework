@@ -1,0 +1,10 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101820"><title>LOA · 동료 효율표</title><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./efficiency.css"></head>
+<body><header class="header"><div class="wrap head"><div><a class="brand" href="./">LOA<span> / </span>원정대</a><p>동료 · 내실 성장</p></div></div></header>
+<main class="wrap"><nav class="nav" aria-label="기능"><a href="./">숙제 현황</a><a href="efficiency.html">성장 효율</a><a href="companion.html" aria-current="page">동료 효율표</a></nav>
+<div class="title"><div><div class="eyebrow">COMPANION PLANNER</div><h1>동료 효율표</h1><p>원정대 공유 비약으로 성장 목표와 캐릭터 공통 효과를 비교합니다. 스펙업 효율표와 별개입니다.</p></div></div>
+<section class="card compact"><h2>원정대 보유 · 수급 전망</h2><div id="companion-stock"></div></section>
+<section class="card compact"><div class="rowline"><h2>동료별 성장 목표</h2><button id="cp-add" class="primary">+ 동료 추가</button></div><p class="task-meta">영웅·전설의 관측된 각성 구간만 비용 계산. 중간 레벨·다른 등급 비용은 미확인입니다. 한 동료의 여러 목표 중 하나만 묶음 선택하세요.</p><div id="cp-plans" class="result-list"></div></section>
+<section class="card compact"><h2>선택 묶음 효율</h2><div id="cp-total" role="status"></div></section>
+<section class="card compact"><h2>원정대 캐릭터 공통 효과</h2><p class="task-meta">현재 P, 현재 전체 기본 AP 증가율(%, 이미 반영된 동료/펫 등 포함), 보주 가산점 O를 직접 확인합니다. 기존 전체 AP 배율에 추가 동료 AP만 한 번 반영합니다. 직접 전투 동료 피해 및 시즌 원정대 전용 능력은 미포함. 보상 Q는 계산하지 않습니다.</p><div id="cp-chars" class="result-list"></div></section>
+<section class="card compact"><h2>직접 전투 · 탐사 · 내실</h2><p>영웅·전설 직접 전투는 최대 3명(서포터 동료 최대 1명). 레벨 25부터의 전투 기여와 원정대 시즌 전용 스탯은 캐릭터 P와 별개입니다. 현재 실제 탐사·연구·무구 및 파견 수급량은 직접 입력한 경우만 전망에 사용합니다.</p><div id="companion-goals"></div></section>
+<footer><p>보유량·목표·메모는 이 브라우저 내 원정대 공유. 게임 재화 사용이나 보상 수령은 하지 않습니다. 2026.12.23 패치 기준 · 공개 관측값은 인게임 최종 확인.</p></footer></main><div id="cp-toast" role="status" class="toast" hidden></div><script type="module" src="./companion-page.mjs"></script></body></html>

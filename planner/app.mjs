@@ -1,3 +1,4 @@
+import {renderDashboardCompanion} from './companion-ui.mjs';
 import {restoreCard} from './roster-api.mjs';
 import {rosterController} from './roster-ui.mjs';
 import {KEY,ASSETS,fresh,normalize,migrateLegacy,character,task,rollover,ready,progress,adoptPersonal,rewardPlan} from './state.mjs';
@@ -12,6 +13,7 @@ const field=(label,k,v,opts='')=>'<label>'+label+'<input data-field="'+k+'" valu
 const chk=(label,k,v,attrs='')=>'<label><input type="checkbox" data-field="'+k+'" '+(v?'checked':'')+' '+attrs+'>'+label+'</label>';
 function bar(p){return '<div class="rowline"><span>'+p.done+' / '+p.total+'</span><small>'+(!p.total?'미선택':Math.round(100*p.done/p.total)+'%')+'</small></div><div class="bar"><i style="width:'+(p.total?100*p.done/p.total:0)+'%"></i></div>'}
 function render(){
+ renderDashboardCompanion($('companion-summary'));
  if(rollover(state))save();const chars=state.characters.filter(c=>!c.archived),agg=p=>chars.reduce((a,c)=>{const b=progress(c,p);return {done:a.done+b.done,total:a.total+b.total}},{done:0,total:0}),d=agg('daily'),w=agg('weekly'),direct=chars.filter(ready).flatMap(c=>c.daily.filter(t=>t.active)).reduce((a,t)=>a+t.direct,0);
  $('summary').innerHTML='<div class="metric"><small>일일 숙제</small><strong>'+d.done+' / '+d.total+'</strong>'+bar(d)+'</div><div class="metric"><small>주간 숙제</small><strong>'+w.done+' / '+w.total+'</strong>'+bar(w)+'</div><div class="metric"><small>직접 수행 · 원정대</small><strong>'+direct+' / 5</strong><small>이후 즉시 완료</small></div><div class="metric"><small>골드 지정</small><strong>'+chars.filter(c=>c.gold).length+' / 6</strong><small>캐릭터당 골드 레이드 2개</small></div>';
  $('count').textContent=chars.length+'명';const q=$('search').value.trim().toLowerCase(),f=$('filter').value;

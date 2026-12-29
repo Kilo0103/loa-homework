@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';import {freshCompanion,normalizeCompanion,loadCompanion,saveCompanion,newPlan,milestoneCost,planAP,rosterImpact,evaluateCompanion} from './companion-core.mjs';
+const s=freshCompanion();assert.equal(s.forecast.enabled,false);assert.deepEqual(s.stock,{growth:0,awakening:0});
+const p={...newPlan('a'),name:'니나브',grade:'legendary',current:1,target:150,confirmed:true,apConfirmed:true,selected:true};
+assert.deepEqual(milestoneCost(p),{growth:8770861,awakening:1250});
+assert.deepEqual(milestoneCost({...p,grade:'heroic',current:25,target:50}),{growth:669560,awakening:85});
+assert.equal(milestoneCost({...p,current:26}),null);assert.equal(milestoneCost({...p,grade:'other'}),null);assert.equal(milestoneCost({...p,confirmed:false}),null);assert.equal(milestoneCost({...p,target:0}),null);
+assert.equal(planAP(p).delta,.4);assert.equal(planAP({...p,target:25}).delta,0);assert.equal(planAP({...p,name:'다른 동료'}),null);assert.equal(planAP({...p,name:'다른 동료',apOld:.1,apNew:.2}).delta,.1);
+const chars=[{id:'c1',name:'가',power:1000},{id:'c2',name:'나',power:2000},{id:'c3',power:3000,archived:true}];
+s.plans=[p];s.stock={growth:8770861,awakening:1250};s.operands={c1:{p:1000,orb:0,baseRate:10,confirmed:true}};
+let e=evaluateCompanion(s,chars);assert(e.feasibility.feasible);assert.equal(e.impact.known,1);assert(!e.impact.complete);assert(Math.abs(e.impact.total-3.63636363636)<1e-8);assert.equal(e.impact.rows[1].after,null);
+s.operands.c2={p:2000,orb:100,baseRate:5,confirmed:true};e=evaluateCompanion(s,chars);assert(e.impact.complete);assert(Math.abs(e.impact.total-(1000*.004/1.1+1900*.004/1.05))<1e-8);
+s.plans.push({...p,id:'b'});assert(evaluateCompanion(s,chars).duplicate);assert.equal(evaluateCompanion(s,chars).cost,null);
+s.plans[1].name='다른 동료';s.plans[1].apOld=0;s.plans[1].apNew=.1;e=evaluateCompanion(s,chars);assert.equal(e.delta,.5);assert(!e.feasibility.feasible);assert.equal(e.cost.awakening,2500);
+s.forecast={enabled:true,source:'실제 확인',growth:8770861,awakening:1250};assert(evaluateCompanion(s,chars).future.feasible);assert.deepEqual(s.stock,{growth:8770861,awakening:1250});s.forecast.source='';assert.equal(evaluateCompanion(s,chars).future,null);
+assert.equal(rosterImpact([{...chars[0],power:1001}],s.operands,.4).known,0);
+const store=new Map([['loa-planner-v2','original']]),mock={getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)};assert.equal(loadCompanion(mock).plans.length,0);saveCompanion(mock,s);assert.equal(store.get('loa-planner-v2'),'original');assert.equal(loadCompanion(mock).plans.length,2);assert.equal(normalizeCompanion({version:0}).plans.length,0);assert.equal(normalizeCompanion({version:1,stock:{growth:-1}}).stock.growth,0);
+console.log('PASS companion: six measured milestones, unknown grade/level/conditions, Nina AP, zero/unknown, per-character baseline, roster no duplication, true resource vector, conditional forecast, isolated local persistence');
