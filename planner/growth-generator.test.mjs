@@ -69,7 +69,7 @@ const phaseAction=actions.find(a=>a.distribution);
 const expected=singleAnalysis(gen.base,{...prefs,materials:emptyInventory()},phaseAction);assert(expected.successProbability>.999999);assert(Math.abs(expected.conditionalSpend.g-3530*necklace.distribution.expected)<.01);
 const missing=generateGrowth(s,{...sup,apBefore:{...ap,mainStat:null}});assert.equal(missing.rows.find(r=>r.id===helmet.id).deltaP,null);
 assert.equal(relativePower(1000,1100,1.1),null);
-let calls=0;const longKey='x'.repeat(501),looked=await fetchArmory('Synthetic fixture',longKey,{fetcher:async(url,opts)=>{calls++;assert(!url.includes(longKey));assert.equal(opts.headers.Authorization,'bearer '+longKey);assert(url.includes('filters=profiles%2Bequipment'));return {ok:true,json:async()=>fixture}}});
+let calls=0;const longKey='x'.repeat(501),looked=await fetchArmory('Synthetic fixture',longKey,{fetcher:async(url,opts)=>{calls++;assert(!url.includes(longKey));assert.equal(opts.headers.authorization,'bearer '+longKey);assert(url.includes('filters=profiles%2Bequipment'));return {ok:true,json:async()=>fixture}}});
 assert(calls===1);assert.equal(looked.base.p,1099.95);assert(!JSON.stringify(looked).includes(longKey));
 await assert.rejects(()=>fetchArmory('x','abc',{fetcher:async()=>({ok:false,status:401})}),/HTTP 401/);
 await assert.rejects(()=>fetchArmory('x','abc',{fetcher:async()=>{throw Error('SECRET abc')}}),/네트워크 오류/);

@@ -1,3 +1,4 @@
+import {lookupMode,lookupErrorMessage} from './lookup-api.mjs';
 import {fetchArmory,generateGrowth,asSolverRaw,engravingRelativePreview} from './growth-generator.mjs';
 import {updateRewardUI} from './reward-ui.mjs';
 import {KEY,fresh,normalize} from './state.mjs';
@@ -98,17 +99,17 @@ $('sort').onchange=render;document.querySelectorAll('[data-tab]').forEach(b=>b.o
 for(const id of ['name','job','level','p','q','orb','target-mode','target','trade','bound','topup-on','topup-cap','reserve-on','reserve','tickets','instant-count','instant-cost','weekly-on','manual-income','forecast-material-on'])$(id).addEventListener('change',()=>{capture();save();render()});
 $('holdings').onchange=()=>{capture();save();render()};
 $('lookup').onclick=async()=>{
- const key=$('api-key').value.trim().replace(/^bearer\s+/i,''),name=$('name').value.trim();$('api-key').value='';if(!key||!name){$('lookup-status').textContent='닉네임과 개인 API 키를 입력하세요.';return}
- $('lookup').disabled=true;$('lookup-status').textContent='공식 캐릭터 장비·각인 조회 중…';$('lookup-info').textContent='';
+ const key=$('api-key').value.trim(),name=$('name').value.trim(),mode=lookupMode(key);$('api-key').value='';if(!name){$('lookup-status').textContent='캐릭터 닉네임을 입력하세요.';return}
+ $('lookup').disabled=true;$('lookup-status').textContent=(mode==='central'?'공용':'개인 키')+' 공식 캐릭터 장비·각인 조회 중…';$('lookup-info').textContent='';
  const owner=current;
  try{const snapshot=await fetchArmory(name,key,{signal:AbortSignal.timeout(15000)});
  if(current!==owner||$('name').value.trim()!==name){$('lookup-status').textContent='선택 캐릭터 변경 · 이전 조회는 반영하지 않았습니다.';return}
  capture();
  rec.base={...rec.base,name:snapshot.base.name,job:snapshot.base.job||'',level:snapshot.base.level,p:snapshot.base.p,q:null,orb:null};
  sessions.set(current,{snapshot,supp:{role:null,mapping:{engravingConfirmed:true},engravings:{},slots:{},apBefore:{mainStat:snapshot.derived?.mainStat??null,weaponAP:snapshot.derived?.weaponAP??null}},locks:new Set()});inspected=null;
- loadFields();save();render();$('lookup-status').textContent='공식 프로필 조회 성공 · 장비/각인 성장 후보에서 확인하세요. Q와 보주 가산점은 직접 입력';
+ loadFields();save();render();$('lookup-status').textContent='공식 프로필 조회 성공 ('+(mode==='central'?'공용':'개인 키')+') · 장비/각인 성장 후보에서 확인하세요. Q와 보주 가산점은 직접 입력';
  $('lookup-info').textContent='조회: '+new Date().toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})+' KST · '+String(snapshot.base.server||'')+' · 기존 숙제판 데이터는 변경하지 않았습니다.';
- }catch(e){$('lookup-status').textContent='조회 실패: '+(/^공식 API HTTP \d+$/.test(e.message)?e.message:'네트워크 또는 응답 오류')+' · 수동 입력을 이용하세요.'}finally{$('lookup').disabled=false}
+ }catch(e){$('lookup-status').textContent='조회 실패: '+lookupErrorMessage(e)+' · 이전 입력은 유지됩니다. 수동 입력도 가능합니다.'}finally{$('lookup').disabled=false}
 };
 
 const apNames={mainStat:'원본 주스탯',weaponAP:'무기 공격력',statMultiplier:'주스탯 배율',fixedAP:'고정 공격력',basicMultiplier:'기본 공격력 배율',honingMultiplier:'재련 배율',chaosAP:'혼돈 공격력 가산',gridMultiplier:'그리드 공격력 배율'};

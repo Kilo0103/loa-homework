@@ -2,6 +2,7 @@
 // Official API fields auto-normalized; semantic mappings that have not been verified stay unknown.
 // No proprietary source, profile fixture deltas or hard-coded character names.
 import {phaseDistribution,buildCandidate} from './efficiency-core.mjs';
+import {lookup,LookupError,lookupMode} from './lookup-api.mjs';
 export const PATCH='2026-12-23';
 export const PROVENANCE=Object.freeze({
  schema:'https://developer-lostark.game.onstove.com/swagger-doc/endpoints/armories',
@@ -116,17 +117,9 @@ export function normalizeArmory(raw,{asOf=new Date().toISOString(),q=null}={}){
   present:{profile:true,equipment:Array.isArray(raw?.ArmoryEquipment),engravings:Array.isArray(raw?.ArmoryEngraving?.Effects),skills:Array.isArray(raw?.ArmorySkills),arkgrid:!!raw?.ArkGrid},source:PROVENANCE.schema};
 }
 export async function fetchArmory(name,personalKey,{fetcher=globalThis.fetch,signal}={}){
- const n=text(name);
- // JWT may exceed 180 characters. Read whole supplied key, never persist or log.
- const jwt=typeof personalKey==='string'?personalKey.trim().replace(/^bearer\s+/i,''):'';
- if(!n||!jwt)throw Error('닉네임과 개인 API 키 필요');
- const u=new URL('https://developer-lostark.game.onstove.com/armories/characters/'+encodeURIComponent(n));
- u.searchParams.set('filters','profiles+equipment+combat-skills+engravings+arkpassive+arkgrid');
- let r;try{r=await fetcher(u.toString(),{headers:{Accept:'application/json',Authorization:'bearer '+jwt},signal,cache:'no-store'})}catch{throw Error('공식 API 네트워크 오류')}
- if(!r?.ok)throw Error('공식 API HTTP '+(Number.isSafeInteger(r?.status)?r.status:'오류'));
- let data;try{data=await r.json()}catch{throw Error('공식 API 응답 형식 오류')}
- // Retain structured allowlisted fields only; no raw tooltip HTML, image, guild or personal key.
- return normalizeArmory(data)
+ const mode=lookupMode(personalKey),data=await lookup('armory',name,personalKey,{fetcher,signal});
+ // Only normalized fields retained, not the raw response or a credential.
+ try{return normalizeArmory(data)}catch{throw new LookupError('shape',mode)}
 }
 export function engravingFactor(bookRank,slotLevel){
  const r=range(bookRank,0,4),s=range(slotLevel,0,7);
