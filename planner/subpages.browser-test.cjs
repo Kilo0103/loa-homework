@@ -63,8 +63,8 @@ async function image(page,name){await page.screenshot({path:path.join(screenshot
    assert.equal(await page.locator('#profile-p').textContent(),'1,099.95');
    assert.equal(await page.locator('#manual-candidate').getAttribute('open'),null);
    assert.equal(await page.locator('#auto-list-disclosure').getAttribute('open'),null);
-   await assertLayout(page,'results '+width);
    await image(page,'results-'+width);
+   await assertLayout(page,'results '+width);
    const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('loa-efficiency-v1')).records.manual.base.name);
    status=429;
    await page.locator('#lookup-name').fill('다른캐릭터검색오류');
@@ -91,8 +91,8 @@ async function image(page,name){await page.screenshot({path:path.join(screenshot
    await page.locator('[name=offers][value=에아달린]').check();
    await page.locator('#cp-selection-form button.primary').click();
    assert.equal(await page.locator('#cp-combat-catalog').getAttribute('open'),'');
-   await assertLayout(page,'companion expanded '+width);
    await image(page,'companion-'+width);
+   await assertLayout(page,'companion expanded '+width);
    await page.getByRole('link',{name:'내실 관리',exact:true}).click();
    await page.getByRole('heading',{name:'내실 관리',exact:true}).waitFor();
    assert.equal(await page.locator('#backup-panel').isVisible(),false);
@@ -105,8 +105,8 @@ async function image(page,name){await page.screenshot({path:path.join(screenshot
    await page.locator('#search').fill('생명의 숨결');
    await page.locator('#inner-breath summary').click();
    await page.locator('#inner-breath [data-kind=task]').first().check();
-   await assertLayout(page,'inner detail '+width);
    await image(page,'inner-'+width);
+   await assertLayout(page,'inner detail '+width);
    assert.deepEqual(errors,[]);
    await page.close();
    console.log('PASS '+width+'px, search landing, Enter/429/success, old profile preserved, all reward views, expanded manual, companion and inline inner backup, no visible overlap or page overflow');

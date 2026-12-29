@@ -1,5 +1,8 @@
 /* Adaptive layouts for the three utility views; the dashboard has its own layout.
    Native disclosure controls retain all fields while making the default view lighter. */
+/* Chromium may retain layout rectangles for inaccessible closed disclosure contents.
+   Explicitly suppress their layout; opening the summary restores all original fields. */
+.subpage details:not([open]) > :not(summary) {display:none!important}
 .subpage :is(.wrap, .title > *, .rowline > *, .fields > *, .result-row > *, .form-actions > *, .reward-box, .growth-layout > *, .inner-top > *, .inner-inputs > *, .rec-item, details, form) {min-width:0}
 .subpage :is(.rowline, .form-actions, .title, .checks) {flex-wrap:wrap}
 .subpage :is(input:not([type=checkbox]):not([type=radio]), select, textarea) {min-width:0; max-width:100%}
