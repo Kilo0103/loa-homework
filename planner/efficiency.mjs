@@ -4,6 +4,7 @@ import {MATERIALS,emptyInventory,qty,nextQ,buildCandidate,singleAnalysis,solve,p
 const $=id=>document.getElementById(id),h=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x])),fmt=v=>v==null?'미확인':Number(v).toLocaleString('ko-KR',{maximumFractionDigits:2}),num=id=>qty($(id).value),checked=id=>$(id).checked;
 const STORE='loa-efficiency-v1',cuid=()=>crypto.randomUUID?.()||Math.random().toString(36).slice(2);
 let board=fresh();try{const s=localStorage.getItem(KEY);if(s)board=normalize(JSON.parse(s))}catch{}
+board.characters=board.characters.filter(c=>!c.archived);
 let all={version:1,selected:'manual',records:{}};try{const s=JSON.parse(localStorage.getItem(STORE)||'null');if(s?.version===1&&s.records&&typeof s.records==='object')all=s}catch{}
 const defaults=()=>({base:{name:'',job:'',level:null,p:null,q:null,orb:null},settings:{tradeBudget:board.prefs.circulatingCap??null,bound:null,topupOn:board.prefs.topUp===true,topupCap:board.prefs.topUpCap??0,reserveOn:board.prefs.instantReserveEnabled===true,reserve:board.prefs.instantReserve||0,tickets:board.assets['즉시 완료권']||0,instantCount:0,instantCost:null,weeklyOn:board.prefs.weeklyIncomeEnabled===true,manualIncome:board.prefs.weeklyIncome||0,forecastMaterialOn:board.prefs.forecastMaterialsEnabled===true,targetMode:'max',target:null},materials:emptyInventory(),actions:[]});
 let current=all.selected==='manual'||board.characters.some(c=>c.id===all.selected)?all.selected:'manual',rec;const baseKeys=['name','job','level','p','q','orb'];
