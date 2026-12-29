@@ -1,0 +1,150 @@
+/* Adaptive layouts for the three utility views; the dashboard has its own layout.
+   Native disclosure controls retain all fields while making the default view lighter. */
+.subpage :is(.wrap, .title > *, .rowline > *, .fields > *, .result-row > *, .form-actions > *, .reward-box, .growth-layout > *, .inner-top > *, .inner-inputs > *, .rec-item, details, form) {min-width:0}
+.subpage :is(.rowline, .form-actions, .title, .checks) {flex-wrap:wrap}
+.subpage :is(input:not([type=checkbox]):not([type=radio]), select, textarea) {min-width:0; max-width:100%}
+.subpage :is(h1,h2,h3,p,small,summary,label,dd,dt,.chip,.notice,.result-stats span) {overflow-wrap:anywhere}
+.subpage .title {margin:16px 0 12px}
+.subpage .title h1 {font-size:24px}
+.subpage .eyebrow {letter-spacing:.06em; font-size:11px}
+.subpage .nav {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;overflow:visible;padding:8px 0}
+.subpage .nav a {min-width:0;min-height:44px;display:grid;place-items:center;text-align:center;white-space:normal;font-size:14px;padding:8px 6px;line-height:1.2}
+.subpage main {padding-bottom:1px}
+.subpage .card {background:var(--card);border-radius:10px;padding:16px;gap:10px}
+.subpage .compact {margin:10px 0}
+.subpage :is(.fields,.inner-inputs){grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px}
+.subpage .fields label,.subpage .field-label,.subpage .inner-inputs label{font-size:13px;line-height:1.4;color:var(--muted)}
+.subpage .field-label {display:grid;gap:5px}
+.subpage :is(.checks,.inner-complete) label,.subpage .checks label {min-height:44px;flex:0 1 auto;gap:8px;line-height:1.4;max-width:100%}
+.subpage .checks label input,.subpage .inner-complete input{flex:0 0 18px}
+.subpage .checks label{padding:4px 0}
+.subpage .checks {gap:3px 14px}
+.subpage summary {min-height:44px;line-height:1.4;padding:10px 0}
+.subpage details {padding:4px 0}
+.subpage details[open]>summary {margin-bottom:5px}
+.subpage details:focus-within{scroll-margin-top:16px}
+.subpage .result-row {padding:11px 12px;gap:5px;background:var(--surface-secondary,var(--card))}
+.subpage .result-row .rowline{align-items:center}
+.subpage .result-row .rowline>div{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.subpage .result-stats {gap:5px}
+.subpage .result-stats span{background:var(--surface-raised,var(--bg));font-variant-numeric:tabular-nums}
+.subpage .result-row h3{font-size:15px}
+.subpage .notice {margin-top:0}
+.subpage .result-list {min-width:0}
+.subpage .empty{padding:22px 12px}
+.subpage .form-actions{align-items:center}
+.subpage .form-actions button{max-width:100%;white-space:normal}
+.subpage .subnav {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));overflow:visible;gap:3px;margin:8px 0 10px;padding:4px 0}
+.subpage .subnav button {min-height:44px;white-space:normal;padding:8px 5px;font-size:13px;line-height:1.3}
+.subpage :is(.compact,[data-panel],#eff-workspace,#backup-panel)[hidden]{display:none!important}
+.subpage .task-meta{line-height:1.5}
+.subpage .header-link{white-space:normal;text-align:right}
+.efficiency-page .character-search{margin:clamp(28px,12vh,108px) auto 0;max-width:560px;display:grid;gap:14px}
+.efficiency-page .search-intro{text-align:center}
+.efficiency-page .search-intro h1{font-size:clamp(25px,3.5vw,35px);line-height:1.2;letter-spacing:-.04em;margin-bottom:7px}
+.efficiency-page .lookup-form {display:flex;gap:8px;align-items:stretch}
+.efficiency-page .lookup-form #lookup-name {flex:1 1 200px;min-width:0;font-size:16px;height:48px}
+.efficiency-page .lookup-form #lookup {flex:0 0 auto;min-width:84px}
+.efficiency-page .lookup-options {display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}
+.efficiency-page .lookup-options .search-roster{min-width:0;flex:0 1 230px}
+.efficiency-page .lookup-options select{width:100%}
+.efficiency-page .text-button{background:transparent;border-color:transparent;color:var(--accent);min-height:44px}
+.efficiency-page .personal-key{border:0;border-top:1px solid var(--border);font-size:13px}
+.efficiency-page #lookup-status:not(:empty){font-size:13px;color:var(--ink);background:var(--soft);padding:8px 10px;border-radius:8px}
+.efficiency-page #lookup-status:empty,.efficiency-page #lookup-info:empty {display:none}
+.efficiency-page[data-view=landing] footer{display:none}
+.efficiency-page[data-view=results] .character-search {display:grid;grid-template-columns:minmax(170px,350px) minmax(0,1fr);gap:6px 12px;align-items:center;max-width:none;margin:10px 0}
+.efficiency-page[data-view=results] .search-intro{display:none}
+.efficiency-page[data-view=results] .lookup-form #lookup-name{height:44px;font-size:14px}
+.efficiency-page[data-view=results] .lookup-form #lookup{min-width:68px}
+.efficiency-page[data-view=results] .lookup-options{justify-content:flex-end}
+.efficiency-page[data-view=results] .personal-key{grid-column:1/-1;padding:0;display:block}
+.efficiency-page[data-view=results] .personal-key summary{font-size:12px;min-height:36px;padding:8px 0}
+.efficiency-page[data-view=results] :is(#lookup-status,#lookup-info){grid-column:1/-1}
+.efficiency-page .profile-banner{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:8px 20px;padding:15px 16px;border:1px solid var(--border);border-radius:10px;background:var(--card)}
+.efficiency-page .profile-heading h1{font-size:24px;line-height:1.25;overflow-wrap:anywhere}
+.efficiency-page .profile-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0;align-items:center}
+.efficiency-page .profile-metrics>div{min-width:0;border-left:1px solid var(--border);padding-left:13px}
+.efficiency-page .profile-metrics dt{font-size:12px;color:var(--muted)}
+.efficiency-page .profile-metrics dd{margin:3px 0 0;font-size:clamp(18px,2.5vw,26px);font-weight:800;font-variant-numeric:tabular-nums}
+.efficiency-page .profile-banner :is(#profile-edit,#q-status){grid-column:1/-1}
+.efficiency-page .profile-q-status {font-size:12px;color:var(--muted)}
+.efficiency-page .growth-layout{display:grid;grid-template-columns:minmax(250px,320px) minmax(0,1fr);gap:12px;align-items:start}
+.efficiency-page .growth-layout .card{margin-top:0}
+.efficiency-page .goal-card .fields{grid-template-columns:1fr}
+.efficiency-page .goal-card details{border-top:1px solid var(--border)}
+.efficiency-page .growth-main .route-card{border-top:3px solid var(--accent)}
+.efficiency-page #auto-controls{display:grid;gap:10px}
+.efficiency-page #auto-edit:not([hidden]){padding:12px;border:1px solid var(--border);border-radius:9px;background:var(--surface-secondary,var(--card))}
+.efficiency-page #auto-edit form,.companion-page #cp-plans form,.companion-page #cp-chars form,.companion-page .cp-stock-form,.companion-page .cp-goals-form{display:grid;gap:10px}
+.efficiency-page .manual-card>details{padding:0;border:0}
+.efficiency-page #manual-candidate>summary{font-size:17px;font-weight:750}
+.efficiency-page #manual-candidate #candidate{margin-top:10px}
+.companion-page .cp-choice-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
+.companion-page #cp-selection-output:empty{display:none}
+.companion-page #cp-selection-input>form{gap:8px}
+.companion-page #cp-selection-input input[type=number]{width:100%;display:block;margin-top:4px}
+.companion-page #cp-selection-input label{min-width:0}
+.companion-page .cp-choice-list .result-row .checks{gap:2px 9px}
+.companion-page .cp-choice-list .result-row .checks label{min-height:44px;font-size:13px}
+.companion-page #cp-custom-add,.companion-page #cp-selection-form>button.primary{justify-self:start}
+.companion-page #cp-plans .result-row,.companion-page #cp-chars .result-row{padding:13px}
+.companion-page #cp-total {display:grid;gap:5px}
+.inner-page #inner-summary{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.inner-page #inner-summary .metric{padding:9px 10px;background:var(--card)}
+.inner-page #inner-summary .metric strong{font-size:20px;margin:2px 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.inner-page #inner-summary .metric small{font-size:11px;line-height:1.3}
+.inner-page .inner-note{margin:9px 0;padding:9px 12px;background:var(--soft);border:1px solid var(--border)}
+.inner-page .recommendation{padding:10px 12px}
+.inner-page .toolbar {margin:12px 0 8px;display:grid;grid-template-columns:1fr minmax(120px,1fr) minmax(120px,1fr) minmax(100px,.6fr);gap:8px}
+.inner-page .toolbar>div {margin:0}
+.inner-page .toolbar :is(input,select,.search,.inner-char){width:100%;max-width:none;min-width:0}
+.inner-page .inner-top {align-items:center;flex-wrap:wrap}
+.inner-page .inner-complete{min-height:44px}
+.inner-page .inner-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.inner-page .inner-progress .rowline{flex-wrap:wrap}
+.inner-page .check-row{min-height:44px}
+.inner-page .check-row button{min-height:44px}
+.inner-page .inline-backup{margin:10px 0}
+.inner-page .backup-body{display:grid;gap:10px}
+@media(max-width:900px){
+ .efficiency-page .growth-layout{grid-template-columns:minmax(0,1fr)}
+ .efficiency-page .goal-card .fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
+ .subpage .subnav{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .inner-page .toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .inner-page .toolbar>div{grid-column:1/-1}
+ .inner-page .toolbar>.search{grid-column:1/-1}
+}
+@media(max-width:640px){
+ .subpage .wrap{padding-left:12px;padding-right:12px}
+ .subpage .card{padding:12px}
+ .subpage .nav a{font-size:12px;padding:8px 3px}
+ .subpage .header-link{display:none}
+ .subpage .title{align-items:flex-start}
+ .subpage .title>div{flex:1 1 160px}
+ .subpage .title>button{min-width:0}
+ .efficiency-page[data-view=results] .character-search{grid-template-columns:1fr}
+ .efficiency-page[data-view=results] .lookup-options{justify-content:flex-start}
+ .efficiency-page .profile-banner{grid-template-columns:1fr;gap:9px;padding:12px}
+ .efficiency-page .profile-metrics{gap:8px}
+ .efficiency-page .profile-metrics>div{padding-left:7px}
+ .efficiency-page .profile-metrics dd{font-size:18px}
+ .efficiency-page .lookup-options .search-roster{flex:1 1 135px}
+ .efficiency-page .lookup-options .text-button{flex:0 0 auto}
+ .inner-page #inner-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .inner-page .inner-grid{grid-template-columns:1fr}
+ .inner-page .inner-note p{font-size:12px}
+ .inner-page .rec-items{grid-template-columns:1fr}
+ .subpage .api-row{flex-wrap:wrap}
+ .subpage .api-row input{flex:1 1 170px}
+ .subpage .form-actions button{flex:1 1 130px}
+ .inner-page .inner-top{gap:4px}
+ .inner-page .inner-top h3{flex:1 1 125px}
+}
+@media(max-width:360px){
+ .subpage .nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .efficiency-page .profile-metrics dd{font-size:16px}
+ .efficiency-page .profile-metrics dt{font-size:11px}
+ .subpage .subnav button{font-size:12px;padding:5px 3px}
+ .inner-page .inner-inputs{grid-template-columns:1fr}
+}

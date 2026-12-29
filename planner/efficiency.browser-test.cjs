@@ -5,9 +5,9 @@ const {chromium}=require('playwright');const assert=require('node:assert/strict'
   const page=await browser.newPage({viewport:{width,height:860}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto('http://127.0.0.1:8766/planner/');await page.getByRole('button',{name:'+ 캐릭터',exact:true}).click();
   await page.locator('#add-form [data-field=name]').fill('테스트 입력');await page.locator('#add-form [data-field=level]').fill('1710');await page.locator('#add-form [data-field=power]').fill('1099.95');await page.locator('#add-form [data-field=rewardPower]').fill('1099.95');await page.locator('#add-form [data-field=story]').check();await page.locator('#add-form button[type=submit]').click();await page.locator('#back-detail').click();
-  await page.getByRole('link',{name:'성장 효율',exact:true}).click();await page.locator('#character').selectOption({label:'테스트 입력'});assert.equal(await page.locator('#p').inputValue(),'1099.95');
+  await page.getByRole('link',{name:'성장 효율',exact:true}).click();await page.locator('#character').selectOption({label:'테스트 입력'});await page.locator('#manual-start').click();assert.equal(await page.locator('#p').inputValue(),'1099.95');
   await page.locator('#target-mode').selectOption('p');await page.locator('#target').fill('1100');await page.locator('#target').blur();
-  await page.getByRole('button',{name:'희귀 투구 비용 입력'}).click();await page.locator('[name=deltaP]').fill('1.29');
+  await page.locator('#manual-candidate summary').click();await page.getByRole('button',{name:'희귀 투구 비용 입력'}).click();await page.locator('[name=deltaP]').fill('1.29');
   await page.locator('[name=costConfirmed]').check();await page.locator('#add-action').click();await page.locator('#action-results').getByText('부족',{exact:false}).waitFor();
   await page.getByText('고급 설정 · 수동 재료 및 수급').click();await page.locator('[data-material="미연마 희귀 투구"]').fill('1');await page.locator('[data-material="실링"]').fill('1500');await page.locator('[data-material="실링"]').blur();await page.locator('#routes').getByText('1,101.24 P',{exact:false}).waitFor();
   await page.getByRole('button',{name:'황금 나침반',exact:true}).click();await page.getByText('1단계 · 다음 Q 1100',{exact:false}).waitFor();await page.getByRole('button',{name:'지옥',exact:true}).click();await page.locator('#hell').getByText('직접 확인한 무료 보상만',{exact:false}).waitFor();

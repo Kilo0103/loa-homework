@@ -9,7 +9,7 @@ permissions:
 jobs:
   browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -30,6 +30,13 @@ jobs:
           node planner/browser-test.cjs
           node planner/roster.browser-test.cjs
           node planner/lookup-api.browser-test.cjs
+          node planner/subpages.browser-test.cjs
+          node planner/efficiency.browser-test.cjs
+          node planner/growth-generator.browser-test.cjs
+          node planner/reward.browser-test.cjs
+          node planner/companion.browser-test.cjs
+          node planner/companion-selection.browser-test.cjs
+          node planner/inner.browser-test.cjs
       - name: Save synthetic layout screenshots
         if: always()
         uses: actions/upload-artifact@v4

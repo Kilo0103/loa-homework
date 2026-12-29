@@ -1,7 +1,7 @@
 import {lookupMode,lookupErrorMessage} from './lookup-api.mjs';
 import {fetchArmory,generateGrowth,asSolverRaw,engravingRelativePreview} from './growth-generator.mjs';
 import {updateRewardUI} from './reward-ui.mjs';
-import {KEY,fresh,normalize} from './state.mjs';
+import {KEY,fresh,normalize,goldPlanConflict} from './state.mjs';
 import {MATERIALS,emptyInventory,qty,nextQ,buildCandidate,singleAnalysis,solve,projectedRoutes} from './efficiency-core.mjs';
 const $=id=>document.getElementById(id),h=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x])),fmt=v=>v==null?'미확인':Number(v).toLocaleString('ko-KR',{maximumFractionDigits:2}),num=id=>qty($(id).value),checked=id=>$(id).checked;
 const STORE='loa-efficiency-v1',cuid=()=>crypto.randomUUID?.()||Math.random().toString(36).slice(2);
@@ -15,10 +15,20 @@ function validRecord(x,id){const r=newRecord(id);if(!x||typeof x!=='object')retu
 function save(){try{all.records[current]=rec;all.selected=current;localStorage.setItem(STORE,JSON.stringify(all));return true}catch{toast('저장 실패 · 브라우저 저장공간을 확인하세요');return false}}
 const sessions=new Map();let inspected=null;
 let timer;function toast(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,3200)}
-function loadRecord(id){rec=validRecord(all.records[id],id);for(const k of baseKeys)$(k).value=rec.base[k]??'';const s=rec.settings;
+function showWorkspace(open,manual=false){
+ document.body.dataset.view=open?'results':'landing';$('eff-workspace').hidden=!open;
+ if(manual){$('profile-edit').open=true;requestAnimationFrame(()=>$('p').focus())}
+}
+function hasProfile(){return !!rec.base.name&&rec.base.p!==null&&rec.base.p!==''&&Number.isFinite(Number(rec.base.p))}
+function renderProfile(){
+ $('profile-title').textContent=rec.base.name||'직접 계산';
+ $('profile-meta').textContent=rec.base.job||'직업 미입력';
+ $('profile-p').textContent=fmt(rec.base.p);$('profile-q').textContent=fmt(rec.base.q);$('profile-level').textContent=fmt(rec.base.level);
+}
+function loadRecord(id){rec=validRecord(all.records[id],id);loadFields();const s=rec.settings;
  $('target-mode').value=s.targetMode||'max';$('target').value=s.target??'';$('trade').value=s.tradeBudget??'';$('bound').value=s.bound??'';$('topup-on').checked=s.topupOn===true;$('topup-cap').value=s.topupCap??0;$('reserve-on').checked=s.reserveOn===true;$('reserve').value=s.reserve??0;$('tickets').value=s.tickets??0;$('instant-count').value=s.instantCount??0;$('instant-cost').value=s.instantCost??'';$('weekly-on').checked=s.weeklyOn===true;$('manual-income').value=s.manualIncome??0;$('forecast-material-on').checked=s.forecastMaterialOn===true;
  for(const input of $('holdings').querySelectorAll('input'))input.value=rec.materials[input.dataset.material]??0;
- render()
+ render();showWorkspace(hasProfile()&&Object.hasOwn(all.records,id))
 }
 function capture(){
  for(const k of baseKeys)rec.base[k]=['name','job'].includes(k)?$(k).value.trim():num(k);
@@ -37,6 +47,8 @@ function renderForecast(){
  if(e.hidden)return;
  let lines=[];
  if(s.reserveOn)lines.push('즉시 파견 귀속 예비비 '+fmt(prefs().reserve)+' G · '+(s.instantCount>s.tickets&&s.instantCost==null?'파견 예정 비용 미입력: 수동 예비비를 확인하세요.':'계산된 비용과 수동 예비비 중 큰 값 적용'));
+ const character=board.characters.find(c=>c.id===current);
+ if(s.weeklyOn&&character&&goldPlanConflict(board,character))lines.push('골드 지정 한도 초과 · 충돌한 레이드는 주간 확정 수입에서 제외했습니다.');
  if(s.weeklyOn)lines.push('현재 예산에는 미포함 · 숙제판의 이번 주 미완료 전체 레이드 예상 귀속 '+fmt(p.fixed)+' G / 유통 '+fmt(p.trade||0)+' G'+(p.unknown?' · '+p.unknown+'건 산정 불가':'')+' · 추가 입력 '+fmt(s.manualIncome)+' G. 실제 수령 전 예상치. 더보기 비용 별도 '+fmt(p.chestCost||0)+' G (실제 차감 재화 미확인).');
  if(s.forecastMaterialOn)lines.push('미래 재료/보석: '+(p.materials.length?p.materials.map(m=>h(m.name)+' '+fmt(m.qty)).join(' · '):'입력 자료 없음')+' · 수령·사용처 확인 후 보유량에 반영하세요.');
  e.innerHTML=lines.join('<br>');
@@ -57,7 +69,7 @@ function resultRow(raw,br,r){
  return '<article class="result-row"><div class="rowline"><h3>'+h(a.name)+'</h3><div>'+remove+'</div></div><b class="'+(dp>=0?'success':'bad')+'">'+(dp>=0?'+':'')+fmt(dp)+' P → '+fmt(rec.base.p+dp)+'</b><small>Q 변화 '+(a.deltaQ==null?'미확인':fmt(a.deltaQ))+' · '+h(a.basis)+'</small>'+text+'</article>';
 }
 function render(){
- renderQ();renderForecast();const auto=renderAuto(),raws=[...rec.actions,...auto],p=prefs(),built=raws.map(raw=>{const b=buildCandidate(raw,rec.base);return {raw,b,r:b.ok?singleAnalysis(rec.base,p,b.action):{ok:false}}});
+ renderProfile();renderQ();renderForecast();const auto=renderAuto(),raws=[...rec.actions,...auto],p=prefs(),built=raws.map(raw=>{const b=buildCandidate(raw,rec.base);return {raw,b,r:b.ok?singleAnalysis(rec.base,p,b.action):{ok:false}}});
  const sort=$('sort').value;built.sort((x,y)=>{const v=row=>{if(!row.b.ok)return sort==='power'?-Infinity:Infinity;if(sort==='power')return row.b.action.deltaP;const k=sort==='trade'?'g':'b';return row.r.state?.[k]??row.r.conditionalSpend?.[k]??Infinity};return sort==='power'?v(y)-v(x):v(x)-v(y)});
  $('action-results').innerHTML=built.length?'<div class="result-list">'+built.map(x=>resultRow(x.raw,x.b,x.r)).join('')+'</div>':'<div class="empty"><p>등록된 성장 후보가 없습니다. 현재 캐릭터의 성장 변화를 추가하세요.</p></div>';
  const actions=built.filter(x=>x.b.ok).map(x=>x.b.action),mode=rec.settings.targetMode,qt=nextQ(rec.base.q),target=mode==='q'?qt.next:rec.settings.target;
@@ -78,7 +90,7 @@ function renderRewards(actions){
  updateRewardUI({current,characterIds:board.characters.length?board.characters.map(c=>c.id):[current],base:rec.base,settings:rec.settings,prefs:prefs(),actions,currentAverages:autoSession()?.snapshot.derived||null});
  const c=board.characters.find(x=>x.id===current);
  const strategy=$('daily-strategy');strategy.hidden=!(c?.weekly?.some(t=>t.active&&t.kind==='raid'&&t.done<t.target)&&c?.daily?.some(t=>t.active&&t.done<t.target));if(!strategy.hidden)strategy.textContent='레이드와 일일 의뢰가 모두 남아 있습니다. 실제 레이드 장비 획득·연마 등으로 보상 단계 상승이 가능한 경우 레이드 → 성장 → 일일 의뢰 순서를 비교하세요. 현재 P 상승이 Q 상승을 보장하지 않으므로 게임 보상 단계를 확인하고, 일일 초기화·평판 기회를 놓치지 마세요.';
- const projected=projectedRoutes(board,current);$('weekly-summary').textContent=!projected.eligible?'숙제판 캐릭터 또는 콘텐츠 개방 조건을 먼저 확인하세요.': '미완료 주간 경로 예상: 귀속 '+fmt(projected.fixed)+' G · 유통 '+fmt(projected.trade||0)+' G · 더보기 '+fmt(projected.chestCost||0)+' G · 미확인 '+fmt(projected.unknown||0)+'건. 실제 수령 전 예상치.';
+ const projected=projectedRoutes(board,current);$('weekly-summary').textContent=!projected.eligible?'숙제판 캐릭터 또는 콘텐츠 개방 조건을 먼저 확인하세요.': '미완료 주간 경로 예상: 귀속 '+fmt(projected.fixed)+' G · 유통 '+fmt(projected.trade||0)+' G · 더보기 '+fmt(projected.chestCost||0)+' G · 미확인 '+fmt(projected.unknown||0)+'건. 실제 수령 전 예상치.'+(c&&goldPlanConflict(board,c)?' 골드 지정 한도 초과: 충돌한 레이드는 확정 수입에서 제외했습니다.':'');
  for(const key of ['daily','weekly']){$(key+'-rows').innerHTML=c?.[key]?.length?'<div class="result-list">'+c[key].filter(x=>x.active).map(t=>'<article class="result-row"><h3>'+h(t.name)+'</h3><small>완료 '+t.done+'/'+t.target+' · 귀속 '+fmt(t.reward?.boundGold)+'G · 유통 '+fmt(t.reward?.circulatingGold)+'G · 더보기 '+fmt(t.reward?.chestCost)+'G</small></article>').join('')+'</div>':'<div class="notice">숙제 현황에서 캐릭터별 실제 콘텐츠를 먼저 선택하세요.</div>'}
  const q=nextQ(rec.base.q),highest=Math.max(-1,...board.characters.filter(x=>typeof x.rewardPower==='number').map(x=>x.rewardPower),rec.base.q??-1),hq=nextQ(highest>=0?highest:null),reward=[15000,16500,19500,24000,31500,36000,40500,45000,52500];
  $('compass-info').innerHTML='<div class="result-row"><h3>현재 입력한 캐릭터 Q (지난주 기록 아님)</h3><p>'+h(q.known?q.tier+'단계 · 다음 Q '+(q.next??'최고'):'보상 전투력 미확인')+'</p>'+(q.known?'<p>귀속 골드 보상이 제시될 경우 일반 '+fmt(reward[q.tier-1])+' / 스페셜 '+fmt(2*reward[q.tier-1])+' G (선택한 경우만)</p>':'')+'<h3>현재 입력된 캐릭터 중 원정대 최고 (지난주 기록 아님)</h3><p>'+h(hq.known?fmt(highest)+' Q · '+hq.tier+'단계':'미확인')+' · 다른 캐릭터 미입력 시 실제 최고 미확정</p></div>';
@@ -87,9 +99,9 @@ $('character').innerHTML='<option value="manual">별도 수동 계산</option>'+
 $('holdings').innerHTML=MATERIALS.map(k=>'<label>'+h(k)+'<input type="number" min="0" step="1" value="0" data-material="'+h(k)+'"></label>').join('');
 $('material').innerHTML='<option value="">없음</option>'+MATERIALS.filter(k=>!['실링','각인 비법서'].includes(k)).map(k=>'<option value="'+h(k)+'">'+h(k)+'</option>').join('');
 $('character').onchange=()=>{capture();save();current=$('character').value;loadRecord(current)};
-$('save-profile').onclick=$('save-settings').onclick=()=>{capture();if(save())toast('저장했습니다');render()};
+$('save-profile').onclick=$('save-settings').onclick=()=>{capture();if(save())toast('저장했습니다');if(rec.base.name)$('lookup-name').value=rec.base.name;render()};
 $('from-dashboard').onclick=()=>{const c=board.characters.find(x=>x.id===current);if(!c)return toast('숙제판 캐릭터를 선택하세요');rec.base={...rec.base,name:c.name,job:c.job,level:c.level,p:c.power,q:c.rewardPower};loadFields();capture();save();render()};
-function loadFields(){for(const k of baseKeys)$(k).value=rec.base[k]??''}
+function loadFields(){for(const k of baseKeys)$(k).value=rec.base[k]??'';$('lookup-name').value=rec.base.name||''}
 $('import-assets').onclick=()=>{for(const input of $('holdings').querySelectorAll('input'))if(Object.hasOwn(board.assets,input.dataset.material))input.value=board.assets[input.dataset.material];capture();save();render();toast('숙제판에 입력된 공용 재료값을 복사했습니다')};
 $('candidate').onsubmit=e=>{e.preventDefault();capture();const f=new FormData(e.target),raw=Object.fromEntries(f);for(const key of ['required','combine','locked','costConfirmed'])raw[key]=f.has(key);raw.id=cuid();raw.baseP=rec.base.p;raw.baseName=rec.base.name;if(!raw.name.trim())return toast('행동 이름을 입력하세요');if(!raw.costConfirmed)return toast('비용을 확인했거나 미확정으로 남길지 확인하세요');rec.actions.push(raw);save();e.target.reset();$('orb').value=rec.base.orb??'';render();toast('후보를 추가했습니다')};
 $('polish-example').onclick=()=>{let f=$('candidate').elements;f.kind.value='polish';f.name.value='희귀 투구 연마 다음 단계';f.direct.value=0;f.market.value=0;f.silver.value=1500;f.books.value=0;f.material.value='미연마 희귀 투구';f.amount.value=1;f.required.checked=true;f.basis.value='희귀 투구 동일 미연마 1개+실링1500 공개 실측; 실제 조건 확인';f.deltaP.value='';};
@@ -98,16 +110,27 @@ $('action-results').onclick=e=>{const b=e.target.closest('[data-remove],[data-lo
 $('sort').onchange=render;document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x===b?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));document.querySelectorAll('[data-panel]').forEach(x=>x.hidden=x.dataset.panel!==b.dataset.tab)});
 for(const id of ['name','job','level','p','q','orb','target-mode','target','trade','bound','topup-on','topup-cap','reserve-on','reserve','tickets','instant-count','instant-cost','weekly-on','manual-income','forecast-material-on'])$(id).addEventListener('change',()=>{capture();save();render()});
 $('holdings').onchange=()=>{capture();save();render()};
-$('lookup').onclick=async()=>{
- const key=$('api-key').value.trim(),name=$('name').value.trim(),mode=lookupMode(key);$('api-key').value='';if(!name){$('lookup-status').textContent='캐릭터 닉네임을 입력하세요.';return}
+$('manual-start').onclick=()=>{
+ if(!rec.base.name&&$('lookup-name').value.trim()){$('name').value=$('lookup-name').value.trim();capture();save();render()}
+ showWorkspace(true,true)
+};
+$('lookup-form').onsubmit=async e=>{e.preventDefault();
+ if($('lookup').disabled)return;
+ const key=$('api-key').value.trim(),name=$('lookup-name').value.trim(),mode=lookupMode(key);$('api-key').value='';if(!name){$('lookup-status').textContent='캐릭터 닉네임을 입력하세요.';return}
  $('lookup').disabled=true;$('lookup-status').textContent=(mode==='central'?'공용':'개인 키')+' 공식 캐릭터 장비·각인 조회 중…';$('lookup-info').textContent='';
  const owner=current;
  try{const snapshot=await fetchArmory(name,key,{signal:AbortSignal.timeout(15000)});
- if(current!==owner||$('name').value.trim()!==name){$('lookup-status').textContent='선택 캐릭터 변경 · 이전 조회는 반영하지 않았습니다.';return}
- capture();
+ if(current!==owner||$('lookup-name').value.trim()!==name){$('lookup-status').textContent='선택 캐릭터 변경 · 이전 조회는 반영하지 않았습니다.';return}
+ capture();save();
+ // Never overwrite a different dashboard character's calculation record on a new search.
+ if(current!=='manual'&&board.characters.find(c=>c.id===current)?.name!==snapshot.base.name){
+  const match=board.characters.find(c=>c.name===snapshot.base.name);
+  current=match?.id||'manual';$('character').value=current;loadRecord(current);
+ }
+ $('profile-edit').open=false;
  rec.base={...rec.base,name:snapshot.base.name,job:snapshot.base.job||'',level:snapshot.base.level,p:snapshot.base.p,q:null,orb:null};
  sessions.set(current,{snapshot,supp:{role:null,mapping:{engravingConfirmed:true},engravings:{},slots:{},apBefore:{mainStat:snapshot.derived?.mainStat??null,weaponAP:snapshot.derived?.weaponAP??null}},locks:new Set()});inspected=null;
- loadFields();save();render();$('lookup-status').textContent='공식 프로필 조회 성공 ('+(mode==='central'?'공용':'개인 키')+') · 장비/각인 성장 후보에서 확인하세요. Q와 보주 가산점은 직접 입력';
+ loadFields();save();render();showWorkspace(true);$('lookup-status').textContent='공식 프로필 조회 성공 ('+(mode==='central'?'공용':'개인 키')+') · 장비/각인 성장 후보에서 확인하세요. Q와 보주 가산점은 직접 입력';
  $('lookup-info').textContent='조회: '+new Date().toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})+' KST · '+String(snapshot.base.server||'')+' · 기존 숙제판 데이터는 변경하지 않았습니다.';
  }catch(e){$('lookup-status').textContent='조회 실패: '+lookupErrorMessage(e)+' · 이전 입력은 유지됩니다. 수동 입력도 가능합니다.'}finally{$('lookup').disabled=false}
 };
