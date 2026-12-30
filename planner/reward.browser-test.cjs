@@ -8,7 +8,7 @@ const {chromium}=require('playwright');const assert=require('node:assert/strict'
   await page.locator('#manual-start').click();await fill('name','테스트');await fill('p',1099.95);await fill('q',1099);await fill('bound',12000);
   await page.locator('#target-mode').selectOption('p');await fill('target',1100);
   await page.locator('#manual-candidate summary').click();await page.getByRole('button',{name:'희귀 투구 비용 입력',exact:true}).click();await page.locator('[name=deltaP]').fill('1.29');await page.locator('[name=costConfirmed]').check();await page.locator('#add-action').click();
-  await page.getByText('고급 설정 · 수동 재료 및 수급').click();await page.locator('[data-material="실링"]').fill('1500');await page.locator('[data-material="실링"]').blur();
+  await page.locator('#material-prices summary').click();await page.locator('[data-material="실링"]').fill('1500');await page.locator('[data-material="실링"]').blur();
   const before=await page.evaluate(()=>localStorage.getItem('loa-efficiency-v1'));
   await page.getByRole('button',{name:'황금 나침반',exact:true}).click();assert.equal(await page.locator('[data-panel]:visible').count(),1);await fill('cm-date','2026-12-30');await fill('cm-last-q',1100);await fill('cm-grade',1);await page.locator('#cm-record-check').getByText('실제 보상 단계 입력과 다름',{exact:false}).waitFor();assert.equal(await page.locator('#cm-grade').inputValue(),'1');assert.equal(await page.locator('#cm-current-cuts').getByText('현재 평균 미확인',{exact:false}).count(),2);await fill('cm-xp',200);await fill('cm-gear',1700);await fill('cm-acc',1725);
   await page.locator('#cm-type').selectOption('head');await page.locator('#cm-gear-verified').check();await page.locator('#cm-add').click();

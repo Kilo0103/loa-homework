@@ -1,0 +1,170 @@
+/* Result-first workbench; original game assets are not reused. */
+.efficiency-page .wrap{max-width:1350px}
+.efficiency-page .header .head{gap:12px}
+.efficiency-page #header-search-slot[hidden],.efficiency-page #landing-search-slot:empty,.efficiency-page .rank-detail-row[hidden]{display:none!important}
+.efficiency-page #header-search-slot{min-width:0;flex:0 1 420px;margin-left:auto}
+.efficiency-page #header-search-slot .lookup-form{gap:6px}
+.efficiency-page #header-search-slot #lookup-name{height:44px;font-size:14px}
+.efficiency-page #header-search-slot #lookup{min-width:64px}
+.efficiency-page[data-view=results] .character-search{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 10px;align-items:start;margin:8px 0}
+.efficiency-page[data-view=results] .lookup-options{justify-content:flex-start}
+.efficiency-page[data-view=results] .personal-key{grid-column:auto;border-top:0;text-align:right}
+.efficiency-page[data-view=results] .personal-key[open]{grid-column:1/-1;text-align:left}
+.efficiency-page[data-view=results] #lookup-status:not(:empty){font-size:12px;padding:4px 0;background:transparent;line-height:1.4}
+.efficiency-page[data-view=results] #lookup-info{font-size:11px}
+.efficiency-page .profile-banner{grid-template-columns:minmax(140px,.65fr) minmax(0,2.35fr);gap:6px 12px;padding:12px 15px}
+.efficiency-page .profile-heading h1{font-size:24px}
+.efficiency-page .combat-summary{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;align-items:start}
+.efficiency-page .combat-summary>div{min-width:0;padding-left:10px}
+.efficiency-page .combat-summary dt{font-size:12px;line-height:1.3;min-height:30px}
+.efficiency-page .combat-summary dd{font-size:clamp(17px,1.8vw,25px);line-height:1.25}
+.efficiency-page .combat-summary .projected-stat dd{color:var(--gold);font-weight:850}
+.efficiency-page .combat-summary #profile-delta-percent{font-size:12px;display:block;color:var(--muted)}
+.efficiency-page .profile-banner #q-cut-reference{grid-column:1/-1;border-top:1px solid var(--border)}
+.efficiency-page .profile-banner #profile-edit summary,.efficiency-page .q-cut-reference summary{font-size:13px;min-height:36px;padding:6px 0}
+.efficiency-page .q-cut-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(75px,1fr));gap:4px}
+.efficiency-page .q-cut-strip span{display:flex;flex-direction:column;gap:1px;align-items:center;padding:5px 3px;background:var(--surface-secondary,var(--card));border:1px solid var(--border);font-size:11px;text-align:center;border-radius:5px}
+.efficiency-page .q-cut-strip span[aria-current]{border-color:var(--accent);background:var(--soft)}
+.efficiency-page .q-cut-strip strong{font-size:13px;font-variant-numeric:tabular-nums}
+.efficiency-page .growth-workbench{grid-template-columns:minmax(245px,280px) minmax(0,1fr);gap:10px}
+.efficiency-page .growth-sidebar{min-width:0}
+.efficiency-page .growth-sidebar .goal-card{gap:9px;padding:12px}
+.efficiency-page .growth-sidebar .goal-card .fields{gap:7px}
+.efficiency-page .growth-sidebar .goal-card h2{font-size:16px}
+.efficiency-page .growth-sidebar .goal-card summary{font-size:13px}
+.efficiency-page .growth-sidebar .goal-card label{font-size:12px}
+.efficiency-page .growth-sidebar .goal-card .checks label{min-height:40px}
+.efficiency-page .material-grid{display:grid;gap:4px;padding:6px 0;min-width:0}
+.efficiency-page .material-grid .material-heading,.efficiency-page .material-grid .material-line{display:grid;grid-template-columns:minmax(0,1fr) minmax(60px,.75fr) minmax(60px,.75fr);gap:5px;align-items:center;min-width:0}
+.efficiency-page .material-grid .material-heading{font-size:11px;color:var(--muted)}
+.efficiency-page .material-grid .material-line{padding:3px 0;border-top:1px solid var(--border)}
+.efficiency-page .material-line span{font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+.efficiency-page .material-line input{min-width:0;width:100%;padding:5px 4px;min-height:42px;font-size:12px;font-variant-numeric:tabular-nums}
+.efficiency-page .material-line .no-price{text-align:right;color:var(--muted);font-size:11px}
+.efficiency-page .route-card{border-top:2px solid var(--accent);padding:11px 13px;gap:7px}
+.efficiency-page .route-card h2,.efficiency-page .ranked-card h2{font-size:17px}
+.efficiency-page .route-card #routes{display:grid;gap:7px}
+.efficiency-page .route-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.efficiency-page .route-top>div{display:grid;gap:2px;min-width:0}
+.efficiency-page .route-final{font-size:25px;line-height:1.2;letter-spacing:-.025em;color:var(--gold);font-variant-numeric:tabular-nums}
+.efficiency-page .route-top .rank-muted{font-size:12px}
+.efficiency-page .route-top small{font-size:12px;color:var(--muted)}
+.efficiency-page .route-cost-line{display:flex;gap:6px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--border)}
+.efficiency-page .route-cost-line span{font-size:12px;background:var(--surface-raised,var(--bg));padding:4px 7px;border-radius:5px}
+.efficiency-page .route-cost-line b{font-variant-numeric:tabular-nums}
+.efficiency-page .route-steps{list-style:none;padding:0;margin:0;display:flex;gap:6px;flex-wrap:wrap;align-items:flex-start}
+.efficiency-page .route-steps li{flex:1 1 145px;max-width:210px;min-width:0}
+.efficiency-page .route-step{border:1px solid var(--border);border-radius:6px;padding:0!important;background:var(--surface-secondary,var(--card));min-width:0}
+.efficiency-page .route-step summary{position:relative;display:flex;align-items:center;gap:5px;list-style:none;padding:7px;min-height:48px;font-weight:600;line-height:1.2;min-width:0}
+.efficiency-page .route-step summary::-webkit-details-marker{display:none}
+.efficiency-page .route-step summary::after{content:"▾";margin-left:auto;color:var(--muted);flex:0 0 auto}
+.efficiency-page .route-step[open] summary::after{content:"▴"}
+.efficiency-page .route-step summary:hover,.efficiency-page .route-step summary:focus-visible{background:var(--soft)}
+.efficiency-page .route-step summary>span:last-child{min-width:0;overflow-wrap:anywhere}
+.efficiency-page .route-step summary b{font-size:12px;display:block}
+.efficiency-page .route-step summary small{font-size:11px;display:block;color:var(--accent);font-variant-numeric:tabular-nums}
+.efficiency-page .route-number{font-size:11px;background:var(--accent);color:var(--card);font-weight:750;border-radius:4px;padding:3px 5px;flex-shrink:0}
+.efficiency-page .route-step-info{display:grid;gap:3px;font-size:12px;padding:7px;border-top:1px solid var(--border)}
+.efficiency-page .route-alt-list{display:grid;gap:4px}
+.efficiency-page .route-alt-list button{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;text-align:left;font-size:12px}
+.efficiency-page .ranked-card{padding:12px 0 0;gap:7px;overflow:hidden}
+.efficiency-page .rank-toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:0 12px}
+.efficiency-page .rank-sort{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted)}
+.efficiency-page .rank-sort select{font-size:12px;padding:5px 9px}
+.efficiency-page .rank-filters{display:flex;gap:4px;flex-wrap:wrap;padding:0 12px}
+.efficiency-page .rank-filters button{border-radius:5px;padding:4px 8px;min-height:40px;font-size:12px;font-weight:650;white-space:normal;background:var(--surface-control,var(--card))}
+.efficiency-page .rank-filters button[aria-pressed=true]{background:var(--soft);border-color:var(--accent);color:var(--accent)}
+.efficiency-page .rank-guide{font-size:11px;color:var(--muted);padding:0 12px;line-height:1.4}
+.efficiency-page .eff-table-shell{min-width:0;border-top:1px solid var(--border)}
+.efficiency-page .eff-rank-table{table-layout:fixed;border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:tabular-nums;text-align:right}
+.efficiency-page .eff-rank-table th{font-size:11px;font-weight:650;padding:8px 7px;background:var(--surface-raised,var(--bg));color:var(--muted);text-align:right;border-bottom:1px solid var(--border);overflow-wrap:anywhere}
+.efficiency-page .eff-rank-table th:first-child{width:29%;text-align:left}
+.efficiency-page .eff-rank-table th:nth-child(2){width:13%}
+.efficiency-page .eff-rank-table th:nth-child(3){width:20%}
+.efficiency-page .eff-rank-table th:nth-child(4){width:15%}
+.efficiency-page .eff-rank-table th:nth-child(5){width:17%}
+.efficiency-page .eff-rank-table th:last-child{width:6%;text-align:center}
+.efficiency-page .eff-rank-table td{padding:8px 7px;border-bottom:1px solid var(--border);vertical-align:middle;overflow-wrap:anywhere;min-width:0}
+.efficiency-page .rank-main:nth-child(4n+1){background:var(--surface-secondary,var(--card))}
+.efficiency-page .rank-main:hover{background:var(--surface-raised,var(--bg))}
+.efficiency-page .rank-main td:first-child{text-align:left}
+.efficiency-page .rank-main td strong{display:block;line-height:1.3;font-size:13px}
+.efficiency-page .rank-main td small{display:block;margin-top:2px;line-height:1.3;font-size:11px;color:var(--muted)}
+.efficiency-page .rank-name{display:flex;align-items:center;gap:6px;min-width:0}
+.efficiency-page .rank-name>span:last-child{min-width:0;flex:1}
+.efficiency-page .rank-position{font-weight:750;color:var(--gold);flex:0 0 auto;min-width:14px;text-align:center;font-size:11px}
+.efficiency-page .candidate-icon{display:grid;place-items:center;min-width:28px;height:29px;flex:0 0 28px;border-radius:5px;border:1px solid var(--border);background:var(--surface-raised,var(--bg));color:var(--accent);font-weight:850;font-size:13px}
+.efficiency-page .icon-honing,.efficiency-page .icon-engraving{color:var(--gold)}
+.efficiency-page .rank-state{display:inline-block;font-size:11px;font-weight:600;border-radius:3px;padding:2px 4px;line-height:1.35;overflow-wrap:anywhere}
+.efficiency-page .good-state{color:var(--success-ink,var(--accent));background:var(--soft)}
+.efficiency-page .warn-state{color:var(--warning-ink,var(--gold));background:var(--warning-bg,var(--soft))}
+.efficiency-page .muted-state,.efficiency-page .rank-muted{color:var(--muted)}
+.efficiency-page .rank-effect{color:var(--success-ink,var(--accent))}
+.efficiency-page .rank-eff{color:var(--gold)}
+.efficiency-page .rank-toggle-cell{text-align:center}
+.efficiency-page .rank-expand{min-height:44px;min-width:36px;padding:3px 5px;border:1px solid transparent;background:transparent;color:var(--muted)}
+.efficiency-page .rank-expand:hover,.efficiency-page .rank-expand[aria-expanded=true]{background:var(--soft);color:var(--accent)}
+.efficiency-page .conditional-row{border-left:2px solid var(--warning-border,var(--gold))}
+.efficiency-page .rank-detail-row td{padding:0;text-align:left;background:var(--surface-raised,var(--bg))}
+.efficiency-page .rank-detail{display:grid;gap:5px;padding:10px 13px;line-height:1.45;font-size:12px;overflow-wrap:anywhere}
+.efficiency-page .rank-detail .form-actions{justify-content:flex-end}
+.efficiency-page .rank-unresolved{margin:0;padding:0 12px 10px}
+.efficiency-page .rank-unresolved>summary{font-size:13px}
+.efficiency-page .rank-unknown-list{display:grid;gap:3px}
+.efficiency-page .rank-unknown{display:flex;justify-content:space-between;align-items:center;gap:7px;padding:6px 0;border-top:1px solid var(--border);flex-wrap:wrap;font-size:12px}
+.efficiency-page .rank-unknown>div:first-child{flex:1 1 140px;min-width:0}
+.efficiency-page .rank-unknown small{display:block}
+.efficiency-page .rank-empty td{padding:18px 10px;text-align:center;color:var(--muted);font-size:13px}
+.efficiency-page #auto-growth,.efficiency-page .manual-card{padding:12px}
+.efficiency-page #auto-growth #auto-status{font-size:12px}
+@media(max-width:1050px){
+ .efficiency-page .growth-workbench{grid-template-columns:minmax(205px,235px) minmax(0,1fr)}
+ .efficiency-page .eff-rank-table th,.efficiency-page .eff-rank-table td{padding:7px 5px}
+ .efficiency-page .rank-name{gap:4px}
+ .efficiency-page .rank-toggle-cell .rank-expand{min-width:29px}
+}
+@media(max-width:900px){
+ .efficiency-page .growth-workbench{grid-template-columns:1fr}
+ .efficiency-page .growth-sidebar .goal-card .fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
+ .efficiency-page .profile-banner{grid-template-columns:1fr}
+ .efficiency-page .combat-summary dt{min-height:auto}
+}
+@media(max-width:640px){
+ .efficiency-page .header .head{flex-wrap:wrap}
+ .efficiency-page #header-search-slot{order:5;flex:1 1 100%;margin-left:0}
+ .efficiency-page[data-view=results] .character-search{grid-template-columns:1fr}
+ .efficiency-page[data-view=results] .personal-key{grid-column:1/-1;text-align:left}
+ .efficiency-page .profile-banner{padding:10px}
+ .efficiency-page .combat-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .efficiency-page .combat-summary dt{font-size:11px}
+ .efficiency-page .combat-summary dd{font-size:19px}
+ .efficiency-page .profile-heading h1{font-size:21px}
+ .efficiency-page .route-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .efficiency-page .route-steps li{max-width:none}
+ .efficiency-page .route-step summary{align-items:flex-start}
+ .efficiency-page .rank-toolbar{padding:0 9px}
+ .efficiency-page .rank-filters{padding:0 9px}
+ .efficiency-page .rank-filters button{min-height:44px}
+ .efficiency-page .rank-guide{padding:0 9px}
+ .efficiency-page .eff-rank-table,.efficiency-page .eff-rank-table tbody{display:block;width:100%}
+ .efficiency-page .eff-rank-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+ .efficiency-page .eff-rank-table .rank-main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));position:relative;border-bottom:1px solid var(--border);padding:5px 7px;gap:2px 7px;text-align:left}
+ .efficiency-page .eff-rank-table .rank-main td{display:block;border:0;padding:4px 2px;text-align:left;min-width:0}
+ .efficiency-page .eff-rank-table .rank-main td:first-child{grid-column:1/-1;padding-right:42px}
+ .efficiency-page .eff-rank-table .rank-main td:not(:first-child):not(.rank-toggle-cell)::before{content:attr(data-label);display:block;color:var(--muted);font-size:11px;margin-bottom:2px}
+ .efficiency-page .eff-rank-table .rank-main .rank-toggle-cell{position:absolute;top:4px;right:5px;width:40px;height:44px;padding:0}
+ .efficiency-page .rank-toggle-cell .rank-expand{width:40px}
+ .efficiency-page .eff-rank-table .rank-detail-row{display:block}
+ .efficiency-page .eff-rank-table .rank-detail-row td{display:block;width:100%}
+ .efficiency-page .eff-rank-table .rank-empty,.efficiency-page .eff-rank-table .rank-empty td{display:block}
+}
+@media(max-width:360px){.efficiency-page .route-steps{grid-template-columns:1fr}.efficiency-page .combat-summary dd{font-size:17px}}
+
+.efficiency-page .dashboard-context{padding:10px 12px;gap:5px}.efficiency-page .dashboard-context h3{font-size:14px;font-weight:700}.efficiency-page .dashboard-context a,.efficiency-page .dashboard-context small{font-size:12px}.efficiency-page .dashboard-context summary{font-size:12px;min-height:36px}.efficiency-page .dashboard-context ul{font-size:12px;padding-left:18px;margin:3px 0;overflow-wrap:anywhere}.efficiency-page .dashboard-context b{font-size:13px}
+
+/* The landing slot wraps the form; keep intrinsic field widths inside the viewport. */
+.efficiency-page[data-view=landing] .character-search{grid-template-columns:minmax(0,1fr);width:100%;min-width:0}
+.efficiency-page #landing-search-slot,.efficiency-page .lookup-form,.efficiency-page .lookup-options,.efficiency-page .personal-key{min-width:0;max-width:100%}
+.efficiency-page .lookup-form #lookup-name{width:0;min-width:0}
+.efficiency-page .personal-key summary{overflow-wrap:anywhere;white-space:normal}
+@media(max-width:360px){.efficiency-page .lookup-form #lookup{min-width:62px;padding-inline:10px}}

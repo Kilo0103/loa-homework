@@ -1,3 +1,4 @@
+import {RAID_ROWS,knownReward,DATA_SOURCE as RAID_SOURCE} from './catalog.mjs';
 import {goldPlanConflict,serverEnabled,designatedCount} from './state.mjs';
 // Independent, browser-side, verified formulas. No fixture character deltas applied to users.
 export const SOURCE='https://lostark.game.onstove.com/News/Notice/Views/13623';
@@ -116,21 +117,15 @@ export function solve(base,prefs,actions,{mode='max',target=null,maxDepth=8,maxS
   note:'등록된 검증 가능·독립 행동만. 무작위 성장 및 확인되지 않은 전이는 정확 경로에서 제외. 전체 게임 최대/최저가 보장 아님.'}
 }
 export function projectedRoutes(dashboard,id){
- const c=dashboard.characters.find(x=>x.id===id);
- if(!c||c.archived||!serverEnabled(dashboard,c)||c.level<1700||!c.story)return {fixed:0,unknown:0,materials:[],eligible:false};
- let fixed=0,unknown=0,materials=[],chestCost=0;const designated=designatedCount(dashboard,c);
- let trade=0;
- for(const t of c.weekly.filter(t=>t.active&&t.done<t.target&&t.kind==='raid'&&t.gold)){
-  // Conflicting payout selections remain in the planner, but cannot be counted as assured income.
+ const c=dashboard.characters.find(x=>x.id===id);if(!c||c.archived||!serverEnabled(dashboard,c)||!c.story)return {fixed:0,trade:0,unknown:0,materials:[],chestCost:0,eligible:false};
+ let fixed=0,unknown=0,materials=[],chestCost=0,trade=0;const designated=designatedCount(dashboard,c);
+ for(const t of c.weekly.filter(t=>t.active&&!t.retired&&t.done<t.target&&t.kind==='raid'&&t.gold)){
   if(goldPlanConflict(dashboard,c)){unknown++;continue}
-  // Only entire uncompleted planned tasks, not partial gate prorating.
-  if(t.done>0){unknown++;continue}
-  if(t.reward?.boundGold==null||t.reward?.circulatingGold==null||!t.reward?.source){unknown++;continue}
-  if(c.gold){fixed+=t.reward.boundGold;trade+=t.reward.circulatingGold}
-  else if(designated===6)fixed+=t.reward.boundGold+t.reward.circulatingGold;
-  if(t.more){if(t.reward?.chestCost==null){unknown++;continue}chestCost+=t.reward.chestCost;} // display separately; actual currency split must be confirmed
-  for(const m of t.reward?.materials||[])if(m.qty!=null)materials.push({name:m.name,qty:m.qty,bound:m.bound});
-  if(t.reward?.gem!=null)materials.push({name:'보석',qty:t.reward.gem,bound:null})
- }
- return {fixed,trade,unknown,materials,chestCost,eligible:true}
+  let r=t.reward,partial=t.done>0;
+  if(partial){const official=RAID_ROWS.find(x=>x.id===t.raidId),verified=knownReward(t)?.gates;if(!official||t.target!==2||t.done!==1||r?.source!==RAID_SOURCE||!verified||JSON.stringify(verified)!==JSON.stringify(r.gates)){unknown++;continue}r={...r.gates[1],source:r.source}}
+  if(r?.boundGold==null||r?.circulatingGold==null||!r?.source){unknown++;continue}
+  if(c.gold){fixed+=r.boundGold;trade+=r.circulatingGold}else if(designated===6)fixed+=r.boundGold+r.circulatingGold;
+  if(t.more){if(r.chestCost==null){unknown++;continue}chestCost+=r.chestCost}
+  if(!partial){for(const m of r.materials||[])if(m.qty!=null)materials.push({name:m.name,qty:m.qty,bound:m.bound});if(r.gem!=null)materials.push({name:'보석',qty:r.gem,bound:null})}
+ }return {fixed,trade,unknown,materials,chestCost,eligible:true}
 }

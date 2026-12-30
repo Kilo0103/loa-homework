@@ -58,8 +58,11 @@ const ra={characterId:'c',raid:'세르카:하드',mode:'party',il:1715,p:2650,de
 assert.equal(raidReward(ra).bundle.boundGold.c,31500);
 assert.equal(raidReward({...ra,designated:false}).bundle.boundGold.c,42000);
 assert.equal(raidReward({...ra,designated:false,allSixDesignated:false}).bundle.boundGold.c,31500);
-assert.equal(raidReward({...ra,il:1700}).eligible,false);
-assert.equal(raidReward({...ra,entryRule:'2026-12-30'}).known,false);
+assert.equal(raidReward({...ra,il:1700}).eligible,true);
+assert.equal(raidReward({...ra,il:1700,entryRule:'2026-12-23'}).eligible,false);
+assert.equal(raidReward({...ra,il:null,p:2649}).eligible,false);
+assert.equal(raidReward({...ra,entryRule:'2026-12-30'}).known,true);
+assert.equal(raidReward({...ra,entryRule:'2026-12-31'}).known,false);
 assert.equal(forecastLedger({characterId:'c',events:[{type:'boundIncome',amount:1000,plan:true},{type:'dispatch',cost:300}]}).reserve.knownAdditionalReserve,300);
 assert.equal(externalActualBundle({id:'x',characterId:'c',source:'actual tooltip',items:[{asset:'x',quantity:2,binding:'unknown'}]}).bundle.unresolved.length,1);
 console.log('7 additional tests passed');

@@ -20,7 +20,7 @@ assert.equal(projectedRoutes(s,'A0').fixed,100);assert.equal(projectedRoutes(s,'
 assert.equal(resourcesFor(s,'아브렐슈드').assets['귀속 골드'],0);assert.equal(resourcesFor(s,null).assets['귀속 골드'],777);
 resourcesFor(s,'아브렐슈드',{write:true}).assets['귀속 골드']=111;resourcesFor(s,'카마인',{write:true}).assets['귀속 골드']=222;
 setServerEnabled(s,'카마인',false);assert.equal(activeCharacters(s).length,6);assert.equal(projectedRoutes(s,'B0').eligible,false);assert.equal(rewardPlan(s).characters.length,6);assert.equal(rewardPlan(s).servers.length,1);
-assert.equal(resourcesFor(s,'카마인').assets['귀속 골드'],222);assert.equal(s.characters.find(c=>c.id==='B0').weekly.length,1);
+assert.equal(resourcesFor(s,'카마인').assets['귀속 골드'],222);assert.equal(s.characters.find(c=>c.id==='B0').weekly.filter(t=>t.active&&t.kind==='raid').length,1);
 s=normalize(s,now);assert.equal(serverEnabled(s,'카마인'),false);assert.equal(resourcesFor(s,'아브렐슈드').assets['귀속 골드'],111);assert.equal(resourcesFor(s,null).assets['귀속 골드'],777);
 const added={key:fingerprint('카마인','Bnew'),name:'Bnew',job:'바드',level:1740,server:'카마인'};applyRows(s,[{row:added,targetId:''}]);assert.equal(serverEnabled(s,'카마인'),false);assert.equal(activeCharacters(s).length,6);assert(s.characters.some(c=>c.name==='Bnew'));s.characters=s.characters.filter(c=>c.name!=='Bnew');
 setServerEnabled(s,'카마인',true);assert.equal(activeCharacters(s).length,13);assert.equal(rewardPlan(s).assets,null);assert.equal(rewardPlan(s).servers.length,2);

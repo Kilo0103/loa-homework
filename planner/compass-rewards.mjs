@@ -246,7 +246,7 @@ export function creditOptimizerPrefs(prefs,bundle,{charId,assetMap={},allowTrade
   }
   return {prefs:next,credited,pending};
 }
-// 12/23 entry/gold table. Dec30 patch changes may supersede IL requirements.
+// 12/23 currency rows retained; 12/30 entry rule removes IL threshold.
 // Distinct party/companion sources: nightmare party only.
 export const RAID_20261223=Object.freeze({
  '벨가르딘:노말':{il:1715,p:2000,gold:40000,partyBound:null,chest:12800},
@@ -261,14 +261,14 @@ export const RAID_20261223=Object.freeze({
  '지평의 성당:하드':{il:1715,p:2350,gold:40000,partyBound:40000,chest:12800},
  '지평의 성당:마스터':{il:1740,p:3900,gold:50000,partyBound:50000,chest:16000},
 });
-export function raidReward({characterId,raid,mode,il,p,designated,allSixDesignated,goldChecked,entryRule='2026-12-23'}){
+export function raidReward({characterId,raid,mode,il,p,designated,allSixDesignated,goldChecked,entryRule='2026-12-30'}){
   requireId(characterId);
   const row=RAID_20261223[raid];if(!row)throw Error('unsupported raid');
   if(!['party','companion'].includes(mode))throw Error('invalid raid mode');
-  if(entryRule!=='2026-12-23')return {known:false,reason:'future entrance rule not verified'};
-  if(!Number.isFinite(il)||!Number.isFinite(p))return {known:false,reason:'entry inputs missing'};
-  if(il<row.il||p<row.p||mode==='party'&&row.partyBound===null||mode==='companion'&&row.companion===false)
-    return {known:true,eligible:false,reason:'12/23 entry threshold or mode'};
+  if(!['2026-12-23','2026-12-30'].includes(entryRule))return {known:false,reason:'entrance rule not verified'};
+  if((entryRule==='2026-12-23'&&!Number.isFinite(il))||!Number.isFinite(p))return {known:false,reason:'entry inputs missing'};
+  if(entryRule==='2026-12-23'&&il<row.il||p<row.p||mode==='party'&&row.partyBound===null||mode==='companion'&&row.companion===false)
+    return {known:true,eligible:false,reason:'entry threshold or mode'};
   if(typeof goldChecked!=='boolean'||typeof designated!=='boolean'||typeof allSixDesignated!=='boolean')
     return {known:false,reason:'gold-check/designation inputs missing'};
   const v=emptyVector();
